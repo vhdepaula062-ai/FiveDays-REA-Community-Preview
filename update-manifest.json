@@ -1,6 +1,6 @@
 {
-  "version": "0.2.3",
-  "setup_sha256": "893aadff4334f43b94b4f2dde00e208d073b0f41cae5b758271c94923dfef522",
-  "app_sha256": "4627e41e52293555a8c340a9f244a198750021569af969b40a2c77cf1ed8ccf6",
-  "notes": "Contribuicao Colab com revisao e ZIP candidato; catalogo de provedores; conversa textual local Ollama; upgrade com backup, sem baixar modelos ou alterar dados."
+  "version": "0.2.4",
+  "setup_sha256": "92cda5e4b197fbba43aa9df096dfa06c9d96fc6639d8068c110d64f28da161bd",
+  "app_sha256": "f3f280392bf1d57b5c2159381ddac1c70dc6e72e04cea2d130a8fd41edfae5f3",
+  "notes": "Atualizador interno com download do aplicativo e backup gerenciado; escolha persistente do destino dos modelos e embeddings; preserva dados e runtime."
 }

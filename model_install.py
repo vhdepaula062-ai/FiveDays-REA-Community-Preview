@@ -5,6 +5,7 @@ ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else P
 ASSETS=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'static'
 MODELS=json.loads((ASSETS/'models-approved.json').read_text('utf-8'))
 BASE=ROOT/'local-models'
+MODEL_PREF=ROOT/'local-data'/'model-location.json'
 RUNTIME_URL='https://github.com/ggml-org/llama.cpp/releases/download/b10661/llama-b10661-bin-win-cpu-x64.zip'
 RUNTIME_SHA='3b6f60586da145371cea04ed3a1d02dea58122b4cc33a5885e304194663d7b13'
 def digest(path):
@@ -12,13 +13,41 @@ def digest(path):
     with path.open('rb') as f:
         for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
     return h.hexdigest()
-def model_path(m):return BASE/('embedding' if m['kind']=='embedding' else 'models')/m['file']
+def plain_directory(path):
+    path=Path(path)
+    if not path.is_dir() or not path.is_absolute() or path==Path(path.anchor):raise ValueError("Selecione uma pasta dedicada de modelos.")
+    for q in [path,*path.parents]:
+        st=q.lstat()
+        if q.is_symlink() or getattr(st,'st_file_attributes',0)&getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',1024):raise ValueError("Pasta de modelos não pode ser um redirecionamento.")
+    return path
+def model_store():
+    if MODEL_PREF.is_file() and not MODEL_PREF.is_symlink():
+        try:
+            val=json.loads(MODEL_PREF.read_text('utf-8'))['directory']
+            q=Path(val)
+            if isinstance(val,str) and q.is_absolute() and q!=Path(q.anchor):return q
+        except (ValueError,KeyError,TypeError,OSError):pass
+    return BASE
+def choose_store(path):
+    q=plain_directory(Path(path).absolute()).resolve(strict=True)
+    # The folder picker selects an existing dedicated folder; no automatic migration.
+    DATA=MODEL_PREF.parent
+    DATA.mkdir(exist_ok=True)
+    plain_directory(DATA)
+    if MODEL_PREF.is_symlink():raise ValueError("Preferência de armazenamento inválida.")
+    temp=DATA/('model-location-'+__import__('uuid').uuid4().hex+'.tmp')
+    with temp.open('x',encoding='utf-8') as f:json.dump({'directory':str(q)},f)
+    os.replace(temp,MODEL_PREF)
+    return q
+def model_path(m):return model_store()/('embedding' if m['kind']=='embedding' else 'models')/m['file']
+def embedding_path():
+    return next(model_path(m) for m in MODELS if m['kind']=='embedding')
 def existing_source(m,folder):
     roots=[]
     if folder:roots.append(Path(folder))
+    roots.append(BASE)
     if os.environ.get('LOCALAPPDATA'):
-        roots.extend(Path(os.environ['LOCALAPPDATA'])/v/'local-models' for v in ('FiveDaysCommunity-0.2.1','FiveDaysCommunity-0.2'))
-    roots.append(ROOT.parent/'FiveDays-REA'/'local-models')
+        roots.extend(Path(os.environ['LOCALAPPDATA'])/v/'local-models' for v in ('FiveDaysCommunity-0.2.3','FiveDaysCommunity-0.2.2','FiveDaysCommunity-0.2.1','FiveDaysCommunity-0.2'))
     group='embedding' if m['kind']=='embedding' else 'models'
     for root in roots:
         for q in (root/m['file'],root/group/m['file'],root/'local-models'/group/m['file']):
@@ -75,9 +104,16 @@ def prepare_runtime(progress):
     servers[0].parent.rename(r)
     (r/'.fivedays-runtime-sha256').write_text(RUNTIME_SHA,'utf-8')
 def install(ids,folder,progress):
-    p=plan(ids,folder);required=p['download_bytes']+p['copy_bytes']+1000000000
-    if shutil.disk_usage(ROOT).free<required:raise RuntimeError('Espaço livre insuficiente para esta seleção e a margem de instalação.')
+    store=model_store()
+    if store==BASE:store.mkdir(exist_ok=True)
+    plain_directory(store)
+    p=plan(ids,folder);required=p['download_bytes']+p['copy_bytes']
+    if shutil.disk_usage(store).free<required:raise RuntimeError('Espaço livre insuficiente no destino dos modelos.')
+    if not (BASE/'runtime'/'llama-server.exe').is_file() and shutil.disk_usage(ROOT).free<1000000000:raise RuntimeError('Espaço livre insuficiente na instalação para o runtime.')
     for m in p['models']:
+        dest=model_path(m)
+        if dest.parent.exists():plain_directory(dest.parent)
+        if dest.is_symlink():raise RuntimeError('Arquivo de modelo redirecionado; escolha outra pasta.')
         verified_file(m['url'],model_path(m),m['sha'],progress,existing_source(m,folder))
     prepare_runtime(progress)
     return {'ok':True}

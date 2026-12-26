@@ -2,7 +2,7 @@
 from PyInstaller.utils.hooks import collect_all
 from pathlib import Path
 
-datas = [(str(Path(SPECPATH)/'static'), 'static')]
+datas = [(str(Path(SPECPATH)/'static'), 'static'),(str(Path(SPECPATH)/'build'/'FiveDaysUpdateHelper.exe'),'updater')]
 binaries = []
 hiddenimports = []
 tmp_ret = collect_all('webview')

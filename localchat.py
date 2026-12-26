@@ -1,6 +1,7 @@
 # Engine Talking — standalone chat and read-only report viewer.
 # No integration with pentest, shell, external tools or other applications.
 import os, sys, json, socket, secrets, time, threading, subprocess, urllib.request, hashlib
+import model_install
 from model_install import MODELS as APPROVED
 from pathlib import Path
 
@@ -10,8 +11,7 @@ MODELS=[(m['name'],m['file']) for m in APPROVED if m['kind']=='chat']
 MODEL_HASH={m['name']:m['sha'] for m in APPROVED if m['kind']=='chat'}
 EMBEDDING = ROOT / "embedding" / "Qwen3-Embedding-0.6B-Q8_0.gguf"
 def catalog():
-    return {name: ROOT / "models" / filename for name, filename in MODELS
-            if (ROOT / "models" / filename).is_file()}
+    return {m["name"]: model_install.model_path(m) for m in APPROVED if m["kind"]=="chat" and model_install.model_path(m).is_file() and not model_install.model_path(m).is_symlink()}
 
 class LocalChat:
     def __init__(self):

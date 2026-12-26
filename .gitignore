@@ -17,3 +17,6 @@ installer/payload-v023.zip
 build/
 test-fixtures/
 *.bak
+
+installer/payload-v024.zip
+.fivedays-update/

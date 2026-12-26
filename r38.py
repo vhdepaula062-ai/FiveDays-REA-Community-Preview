@@ -4,26 +4,29 @@ import webview
 from localchat import LocalChat,catalog,EMBEDDING,RUNTIME
 import model_install
 import community_features
+import community_updater
 ASSETS=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'static'
 ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 DATA=ROOT/'local-data'
-CURRENT_VERSION="0.2.3"
+CURRENT_VERSION="0.2.4"
+HELPER_SHA="caf3ed3603af2057ce2fc05384b6c1a4c4a311d3d1d0d06a56cacace44dda355"
 def learning():
     return dict(rounds=0,steps=0,registry=0,recent=0,legacy=0,lessons=0,models=len(catalog()),rows=[],warnings=['Esta edição comunitária não inclui pesos ajustados, checkpoints ou histórico privado.'],updated=datetime.datetime.now().astimezone().isoformat(timespec='seconds'),snapshot='Community Preview: sem histórico de treinamento local')
 class Bridge:
     def __init__(self):
-        self._evidence=community_features.Evidence();self._engine=LocalChat();self._lock=threading.Lock();self._window=None;self._maximized=False;self._source_models=None;self._install_status=dict(state="idle",file="",percent=0)
+        self._update_state={"state":"idle","percent":0};self._update_request=None;self._evidence=community_features.Evidence();self._engine=LocalChat();self._lock=threading.Lock();self._window=None;self._maximized=False;self._source_models=None;self._install_status=dict(state="idle",file="",percent=0)
+        if getattr(sys,"frozen",False):community_updater.clean_completed(Path(sys.executable))
     def models(self):
         models=[]
         for title,path in catalog().items():
             try:models.append(dict(name=title,size=round(path.stat().st_size/1024**3,2),loaded=self._engine.name==title))
             except OSError:pass
-        return dict(models=models,embedding=EMBEDDING.is_file(),runtime=RUNTIME.is_file(),active=self._engine.name or '')
+        return dict(models=models,embedding=model_install.embedding_path().is_file(),runtime=RUNTIME.is_file(),active=self._engine.name or '')
     def model_options(self):
         pref=DATA/'contribution-preference.json'
         try:enabled=json.loads(pref.read_text('utf-8')).get('voluntary_examples') is True
         except Exception:enabled=False
-        return dict(models=model_install.inventory(self._source_models),runtime=RUNTIME.is_file(),contribute=enabled)
+        return dict(models=model_install.inventory(self._source_models),runtime=RUNTIME.is_file(),contribute=enabled,destination=str(model_install.model_store()))
     def training_preference(self,enabled):
         if type(enabled) is not bool:return dict(ok=False)
         try:
@@ -33,6 +36,17 @@ class Bridge:
             target.write_text(json.dumps({'voluntary_examples':enabled,'automatic_collection':False,'automatic_upload':False}),'utf-8')
             return dict(ok=True)
         except Exception:return dict(ok=False)
+    def choose_model_destination(self):
+        if self._window is None:return dict(ok=False)
+        if not self._lock.acquire(blocking=False):return dict(ok=False,error="Aguarde a operação atual.")
+        try:
+            if self._engine.name:return dict(ok=False,error="Descarregue o modelo antes de trocar o destino.")
+            paths=self._window.create_file_dialog(webview.FileDialog.FOLDER,allow_multiple=False)
+            if not paths:return dict(ok=False)
+            dest=model_install.choose_store(paths[0])
+            return dict(ok=True,models=model_install.inventory(self._source_models),destination=str(dest))
+        except Exception as e:return dict(ok=False,error=str(e)[:200])
+        finally:self._lock.release()
     def locate_models(self):
         if self._window is None:return dict(ok=False)
         paths=self._window.create_file_dialog(webview.FileDialog.FOLDER,allow_multiple=False)
@@ -64,13 +78,39 @@ class Bridge:
             if envelope.get("path")!="update-manifest.json" or envelope.get("encoding")!="base64" or not isinstance(envelope.get("content"),str):raise ValueError("Resposta incompatível")
             payload=base64.b64decode("".join(envelope["content"].split()),validate=True)
             if len(payload)>16000:raise ValueError("Manifesto excede o limite")
-            d=json.loads(payload.decode("utf-8-sig"));version=d["version"];sha=d["setup_sha256"]
+            d=json.loads(payload.decode("utf-8-sig"));version=d["version"];sha=d["setup_sha256"];app_sha=d.get("app_sha256")
             if not isinstance(version,str) or not re.fullmatch(r"[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}",version) or not isinstance(sha,str) or not re.fullmatch(r"[0-9a-fA-F]{64}",sha):raise ValueError("Manifesto inválido")
             installed=tuple(map(int,CURRENT_VERSION.split(".")));remote=tuple(map(int,version.split(".")))
             status="available" if remote>installed else "current" if remote==installed else "ahead"
+            if not isinstance(app_sha,str) or not re.fullmatch(r"[0-9a-fA-F]{64}",app_sha):raise ValueError("Hash do aplicativo ausente.")
             download="https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/tags/community-preview-v"+version+"/FiveDays%20Community%20Setup.exe"
-            return dict(ok=True,available=status=="available",status=status,installed=CURRENT_VERSION,version=version,sha256=sha,download=download)
+            return dict(ok=True,available=status=="available",status=status,installed=CURRENT_VERSION,version=version,sha256=sha,app_sha256=app_sha.lower(),download=download)
         except Exception:return dict(ok=False,installed=CURRENT_VERSION,error="Não foi possível consultar o GitHub. Confira a conexão e tente novamente.")
+    def update_progress(self):return self._update_state
+    def prepare_app_update(self,confirmed):
+        if confirmed is not True or not getattr(sys,"frozen",False):return dict(ok=False,error="Confirme a atualização no aplicativo instalado.")
+        if not self._lock.acquire(blocking=False):return dict(ok=False,error="Aguarde a operação atual.")
+        try:
+            self._update_state={"state":"checking","percent":0}
+            helper=Path(sys._MEIPASS)/"updater"/"FiveDaysUpdateHelper.exe"
+            def progress(state):self._update_state=state
+            update=self.check_update()
+            self._update_request=community_updater.prepare(Path(sys.executable),helper,HELPER_SHA,CURRENT_VERSION,update,progress)
+            return dict(ok=True,version=self._update_request["version"])
+        except Exception as e:
+            self._update_state={"state":"error","percent":0};return dict(ok=False,error=str(e)[:230])
+        finally:self._lock.release()
+    def apply_app_update(self,confirmed):
+        if confirmed is not True or not self._update_request or self._window is None:return dict(ok=False,error="Atualização não preparada.")
+        if not self._lock.acquire(blocking=False):return dict(ok=False,error="Aguarde a operação atual.")
+        try:
+            self._engine.stop()
+            community_updater.start_apply(Path(sys.executable),self._update_request)
+            self._update_request=None
+        except Exception as e:return dict(ok=False,error=str(e)[:230])
+        finally:self._lock.release()
+        self._window.destroy()
+        return dict(ok=True)
     def learning(self):return learning()
     def load(self,name):
         if not self._lock.acquire(blocking=False):return dict(ok=False,error='Aguarde a operação atual.')
