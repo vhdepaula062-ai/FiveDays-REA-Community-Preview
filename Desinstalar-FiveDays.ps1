@@ -16,6 +16,12 @@ $KnownHashes = @(
 $KnownSetupHash = '92cda5e4b197fbba43aa9df096dfa06c9d96fc6639d8068c110d64f28da161bd'
 $AllowedFiles = @($AppName,'README.md','MODELOS.md','LLM-INSTALL.md','TREINAMENTO.md','training-plan.json')
 $AllowedDirectories = @('local-models','local-data','third-party-notices','.fivedays-update')
+function Get-LocalSha256([string]$Path) {
+    $stream=[IO.File]::OpenRead($Path)
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try { return ([BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant()) }
+    finally { $sha.Dispose();$stream.Dispose() }
+}
 function IsPlain($Item) {
     return (($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0)
 }
@@ -37,7 +43,7 @@ function Get-PlainInstallation([string]$Path) {
     if ($here -eq $root -or $here.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)) { throw 'Execute o desinstalador de fora da pasta que sera removida.' }
     $app = Get-Item -LiteralPath (Join-Path $root $AppName) -Force
     if ($app.PSIsContainer -or -not (IsPlain $app)) { throw 'Aplicativo desconhecido ou redirecionado.' }
-    $hash = (Get-FileHash -LiteralPath $app.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    $hash = (Get-LocalSha256 $app.FullName)
     if ($KnownHashes -notcontains $hash) { throw 'Versao nao reconhecida. Atualize o desinstalador; nada removido.' }
     $preserve = @('local-models','local-data')
     $conditionalModelDirs = @()
@@ -66,9 +72,9 @@ function Get-PlainInstallation([string]$Path) {
         } elseif ($AllowedFiles -contains $entry.Name) {
             continue
         } elseif ($entry.Name -eq 'FiveDays Community Setup.exe') {
-            if ((Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -ne $KnownSetupHash) { $unexpected += $entry.Name }
+            if ((Get-LocalSha256 $entry.FullName) -ne $KnownSetupHash) { $unexpected += $entry.Name }
         } elseif ($entry.Name -match '^FiveDays-(previous|failed)-[0-9a-fA-F]{32}\.bak$') {
-            if ($KnownHashes -notcontains (Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash.ToLowerInvariant()) { $unexpected += $entry.Name }
+            if ($KnownHashes -notcontains (Get-LocalSha256 $entry.FullName)) { $unexpected += $entry.Name }
         } else { $unexpected += $entry.Name }
     }
     if ($unexpected.Count -gt 0) { throw ('Pasta compartilhada ou arquivos desconhecidos: ' + ($unexpected -join ', ') + '. Nada removido.') }
@@ -97,14 +103,87 @@ function Assert-Closed([string]$Root) {
         if ($path.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)) { throw 'Feche o FiveDays, seu runtime e atualizador antes de continuar; nada removido.' }
     }
 }
+function Find-Installations {
+    $paths = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    # Existing installer defaults; localized Windows paths use environment variables.
+    foreach ($version in @('0.2.4','0.2.3','0.2.2','0.2.1','0.2')) {
+        if ($env:LOCALAPPDATA) { [void]$paths.Add((Join-Path $env:LOCALAPPDATA ('FiveDaysCommunity-'+$version))) }
+    }
+    # A running official application can reveal a custom install path.
+    foreach ($proc in @(Get-Process -Name 'FiveDays Community Preview' -ErrorAction SilentlyContinue)) {
+        try { if ($proc.Path -and [IO.Path]::GetFileName($proc.Path) -eq $AppName) { [void]$paths.Add([IO.Path]::GetDirectoryName($proc.Path)) } } catch {}
+    }
+    # Only exact application-named shortcuts/registry entries, never private history.
+    foreach ($key in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\FiveDays Community Preview.exe','HKLM:\Software\Microsoft\Windows\CurrentVersion\App Paths\FiveDays Community Preview.exe')) {
+        try {
+            if (Test-Path -LiteralPath $key) {
+                $value=(Get-Item -LiteralPath $key).GetValue('')
+                if($value -is [string] -and [IO.Path]::GetFileName($value) -eq $AppName){[void]$paths.Add([IO.Path]::GetDirectoryName($value))}
+            }
+        } catch {}
+    }
+    $shortcutDirs=@([Environment]::GetFolderPath('DesktopDirectory'),[Environment]::GetFolderPath('Programs'),[Environment]::GetFolderPath('CommonPrograms'))
+    try {
+        $shell=New-Object -ComObject WScript.Shell
+        foreach($dir in $shortcutDirs) {
+            if([string]::IsNullOrWhiteSpace($dir) -or -not (Test-Path -LiteralPath $dir -PathType Container)){continue}
+            foreach($link in @(Get-ChildItem -LiteralPath $dir -Filter 'FiveDays*.lnk' -File -ErrorAction SilentlyContinue)) {
+                if(-not (IsPlain $link)){continue}
+                try {
+                    $target=$shell.CreateShortcut($link.FullName).TargetPath
+                    if($target -and [IO.Path]::GetFileName($target) -eq $AppName){[void]$paths.Add([IO.Path]::GetDirectoryName($target))}
+                }catch{}
+            }
+        }
+    }catch{}
+    # Bounded one-level lookup of FiveDays-named folders, not a recursive disk search.
+    $parents=@($env:LOCALAPPDATA,$env:ProgramFiles,${env:ProgramFiles(x86)})
+    foreach($drive in @(Get-PSDrive -PSProvider FileSystem | Where-Object {$_.Root -match '^[a-zA-Z]:\\$' -and -not $_.DisplayRoot})){
+        $parents+=@($drive.Root,(Join-Path $drive.Root 'Apps'),(Join-Path $drive.Root 'Applications'))
+    }
+    foreach($parent in $parents | Where-Object {$_} | Sort-Object -Unique){
+        if(-not (Test-Path -LiteralPath $parent -PathType Container)){continue}
+        try {
+            if(-not (IsPlain (Get-Item -LiteralPath $parent -Force))){continue}
+            foreach($dir in @(Get-ChildItem -LiteralPath $parent -Filter 'FiveDays*' -Directory -ErrorAction SilentlyContinue)){
+                if(IsPlain $dir){[void]$paths.Add($dir.FullName)}
+            }
+        } catch {}
+    }
+    $recognized=@()
+    foreach($candidate in $paths){
+        if(-not (Test-Path -LiteralPath (Join-Path $candidate $AppName) -PathType Leaf -ErrorAction SilentlyContinue)){continue}
+        try {$plan=Get-PlainInstallation $candidate; $recognized+=$plan.Root}catch{}
+    }
+    return @($recognized|Sort-Object -Unique)
+}
 try {
     if (-not $InstallDir) {
-        Write-Host 'FiveDays Community - desinstalacao completa'
-        foreach ($version in @('0.2.4','0.2.3','0.2.2','0.2.1','0.2')) {
-            $candidate=Join-Path $env:LOCALAPPDATA ('FiveDaysCommunity-'+$version)
-            if(Test-Path -LiteralPath (Join-Path $candidate $AppName)){Write-Host ('Instalacao encontrada: '+$candidate)}
+        Write-Host 'FiveDays Community - localizando instalacoes oficiais...'
+        $found=@(Find-Installations)
+        if($found.Count -eq 1){
+            $InstallDir=$found[0]
+            Write-Host ('Detectado automaticamente: '+$InstallDir)
+        } elseif($found.Count -gt 1) {
+            Write-Host 'Mais de uma instalacao reconhecida; escolha somente a desejada:'
+            for($i=0;$i -lt $found.Count;$i++){Write-Host ("{0} - {1}" -f ($i+1),$found[$i])}
+            if($Preview){Write-Host 'PREVIA: use -InstallDir com um dos caminhos exibidos. Nada removido.';exit 2}
+            $choice=Read-Host 'Numero da instalacao (Enter cancela)'
+            $number=0
+            if(-not [int]::TryParse($choice,[ref]$number) -or $number -lt 1 -or $number -gt $found.Count){Write-Host 'Cancelado; nada removido.';exit 0}
+            $InstallDir=$found[$number-1]
+        } else {
+            Write-Host 'Nenhuma instalacao reconhecida automaticamente nas pastas comuns.'
+            if($Preview){Write-Host 'Execute novamente sem -Preview para selecionar a pasta, ou informe -InstallDir. Nada removido.';exit 2}
+            Add-Type -AssemblyName System.Windows.Forms
+            $picker=New-Object System.Windows.Forms.FolderBrowserDialog
+            try {
+                $picker.Description='Selecione a pasta DEDICADA ao FiveDays Community Preview instalado'
+                $picker.ShowNewFolderButton=$false
+                if($picker.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK){Write-Host 'Cancelado; nada removido.';exit 0}
+                $InstallDir=$picker.SelectedPath
+            }finally{$picker.Dispose()}
         }
-        $InstallDir=Read-Host 'Informe o caminho COMPLETO da instalacao dedicada'
     }
     if (-not $Mode) {
         if ($Preview) { $Mode='PreserveWeights' }

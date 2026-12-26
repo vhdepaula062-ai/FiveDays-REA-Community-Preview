@@ -114,15 +114,27 @@ SHA-256 do executável desta prévia: c8b53fb873bf88145c2094ab80c19b5522af81db34
 
 ## Desinstalação no Windows
 
-Baixe `Desinstalar-FiveDays.cmd` e `Desinstalar-FiveDays.ps1` juntos deste repositório. Execute o CMD **fora da pasta instalada**, feche o aplicativo e informe a pasta dedicada ao FiveDays Community Preview. Escolha **1 para retirar o aplicativo e preservar pesos e dados** (a pasta do runtime interno também permanece para reutilização), ou **2 para remover toda a instalação, inclusive pesos e dados internos**. Modelos externos ou compartilhados nunca são removidos.
+O CMD detecta automaticamente instalações oficiais reconhecidas nas pastas padrão, em caminhos de programas FiveDays e por atalhos/processos do aplicativo. Se encontrar mais de uma, mostra as opções; se não encontrar nenhuma, permite selecionar a pasta correta. Nenhuma pasta desconhecida é removida.
 
-O desinstalador valida a identidade da aplicação (hash oficial das versões 0.2–0.2.4), recusa checkouts, arquivos desconhecidos, pastas compartilhadas e links. Mostra o destino, a quantidade de arquivos e os itens a remover. Só prossegue quando você digita a confirmação indicada; envia os itens à Lixeira do Windows. Faça backup antes. Esvazie a Lixeira manualmente apenas se desejar liberar espaço. Não há modo silencioso.
-
-Prévia sem remover nada:
+**Passo a passo no CMD (Windows):** copie os comandos abaixo para baixar os dois arquivos, sem iniciar desinstalação. Eles ficam juntos na sua pasta de usuário.
 
 ```cmd
-Desinstalar-FiveDays.cmd -InstallDir "C:\caminho\FiveDaysCommunity-0.2.4" -Mode PreserveWeights -Preview
-Desinstalar-FiveDays.cmd -InstallDir "C:\caminho\FiveDaysCommunity-0.2.4" -Mode Full -Preview
+mkdir "%USERPROFILE%\FiveDays-Uninstaller"
+curl.exe -fL -o "%USERPROFILE%\FiveDays-Uninstaller\Desinstalar-FiveDays.cmd" "https://raw.githubusercontent.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/main/Desinstalar-FiveDays.cmd"
+curl.exe -fL -o "%USERPROFILE%\FiveDays-Uninstaller\Desinstalar-FiveDays.ps1" "https://raw.githubusercontent.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/main/Desinstalar-FiveDays.ps1"
+cd /d "%USERPROFILE%\FiveDays-Uninstaller"
 ```
 
-Versões futuras precisam manter os hashes do desinstalador atualizados. Se a política de scripts do Windows impedir a execução, não desative a proteção; use a remoção manual após conferir o conteúdo da pasta dedicada.
+Confira os scripts no repositório, então teste a descoberta sem remover nada:
+
+```cmd
+Desinstalar-FiveDays.cmd -Preview
+```
+
+Se estiver no PowerShell, navegue até a pasta de download e use `.\Desinstalar-FiveDays.cmd -Preview`. No CMD, basta o nome do arquivo quando estiver na pasta correta.
+
+Para iniciar a desinstalação, após fechar o aplicativo, execute **`Desinstalar-FiveDays.cmd`** (ou `.\Desinstalar-FiveDays.cmd` no PowerShell). Escolha **1 para retirar o aplicativo e preservar pesos e dados** (runtime interno fica preservado para reutilização), ou **2 para remover toda a instalação, inclusive pesos e dados internos**. Modelos externos ou compartilhados nunca são removidos.
+
+A ferramenta valida os hashes oficiais das versões 0.2–0.2.4, recusa checkouts de código, arquivos desconhecidos, pastas compartilhadas e links. Mostra destino, quantidade de arquivos e itens a remover. Só prossegue após a confirmação digitada; envia os itens à Lixeira do Windows. Faça backup antes. Esvazie a Lixeira manualmente apenas se desejar liberar espaço. Não há modo silencioso.
+
+Versões futuras precisam manter os hashes do desinstalador atualizados. Se a política de scripts do Windows impedir a execução, não desative a proteção; faça a remoção manual após conferir o conteúdo da pasta dedicada.
