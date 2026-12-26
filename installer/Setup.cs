@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
@@ -207,79 +207,81 @@ namespace FiveDaysCommunitySetup {
             progress(100,"Instalação preparada e hashes conferidos.");
             return appPath;
         }
+        public static string InstallAppOnly(string root,Action<int,string> progress){
+            if(!Environment.Is64BitOperatingSystem)throw new IOException("Esta edição requer Windows x64.");
+            root=Path.GetFullPath(root);
+            if(String.Equals(Path.GetPathRoot(root),root,StringComparison.OrdinalIgnoreCase))throw new IOException("Escolha ou crie uma pasta dedicada, não a raiz do disco.");
+            for(var dir=new DirectoryInfo(root);dir!=null;dir=dir.Parent)
+                if(dir.Exists&&(dir.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("Escolha uma pasta sem redirecionamentos.");
+            string app=Path.Combine(root,AppName);
+            if(CanUpgrade(root))return Upgrade(root,progress);
+            if(File.Exists(app)){
+                if(!PlainPath(root,app)||HashFile(app)!=ExpectedAppSha)throw new IOException("Aplicativo existente desconhecido. Escolha outra pasta; nenhum arquivo foi alterado.");
+                progress(100,"FiveDays já está instalado nesta pasta. Dados e modelos preservados.");return app;
+            }
+            if(Directory.Exists(root)&&Directory.EnumerateFileSystemEntries(root).Any())throw new IOException("Escolha ou crie uma pasta vazia dedicada ao FiveDays.");
+            if(new DriveInfo(Path.GetPathRoot(root)).AvailableFreeSpace<100000000L)throw new IOException("Libere pelo menos 100 MB no disco escolhido.");
+            progress(10,"Verificando pacote interno...");VerifyPayload();
+            Directory.CreateDirectory(root);
+            progress(50,"Instalando o aplicativo...");
+            using(var stream=Payload())using(var z=new ZipArchive(stream,ZipArchiveMode.Read))Extract(z,root);
+            if(!File.Exists(app)||!PlainPath(root,app)||HashFile(app)!=ExpectedAppSha)throw new IOException("Falha na verificação do aplicativo instalado.");
+            progress(100,"Pronto! Os modelos serão escolhidos no próprio FiveDays.");return app;
+        }
         [STAThread] static void Main(string[] args){
             if(args.Length==1&&args[0]=="--self-test"){
                 try{VerifyPayload();if(Models().Length!=5||Models().Sum(m=>m.bytes)!=12589000000L)Environment.Exit(5);try{SafeTarget(Path.GetTempPath(),"../outside");Environment.Exit(4);}catch(IOException){} Environment.Exit(0);}
                 catch{Environment.Exit(3);}
             }
-            ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-            Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);Application.Run(new SetupWindow());
+            bool uiTest=args.Length==1&&args[0]=="--ui-self-test";
+            try{
+                Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+                if(uiTest){using(var w=new SetupWindow()){var h=w.Handle;if(h==IntPtr.Zero||w.Controls.Count<7)Environment.Exit(6);}Environment.Exit(0);}
+                Application.Run(new SetupWindow());
+            }catch(Exception e){
+                if(uiTest)Environment.Exit(7);
+                string log=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FiveDaysCommunitySetup","setup-error.log");
+                try{Directory.CreateDirectory(Path.GetDirectoryName(log));File.AppendAllText(log,DateTime.Now.ToString("s")+" "+e.ToString()+Environment.NewLine);}catch{}
+                MessageBox.Show("Não foi possível abrir o instalador. "+e.Message+"\r\n\r\nDiagnóstico: "+log,"FiveDays - instalação",MessageBoxButtons.OK,MessageBoxIcon.Error);
+                Environment.Exit(1);
+            }
         }
     }
-    class InstallRequest {public string root,source,modelRoot;public string[] ids;public bool contribute,upgradeOnly;}
     class SetupWindow:Form{
-        readonly TextBox folder=new TextBox();readonly Button browse=new Button(),locate=new Button(),all=new Button(),install=new Button(),open=new Button(),modelDest=new Button();
-        readonly CheckedListBox models=new CheckedListBox();readonly Label state=new Label(),total=new Label(),sourceText=new Label();readonly ProgressBar progress=new ProgressBar();
-        readonly CheckBox opt=new CheckBox();string appPath,sourceFolder,modelFolder;bool updating,upgradeTarget;
-        readonly ModelItem[] entries=Program.Models();
-        readonly BackgroundWorker worker=new BackgroundWorker();
+        readonly TextBox folder=new TextBox();readonly Button browse=new Button(),install=new Button(),open=new Button();
+        readonly Label state=new Label();readonly ProgressBar progress=new ProgressBar();readonly BackgroundWorker worker=new BackgroundWorker();
+        string appPath;
         public SetupWindow(){
-            Text="FiveDays REA - Community Preview 0.2.4";ClientSize=new Size(760,600);MinimumSize=new Size(770,640);StartPosition=FormStartPosition.CenterScreen;
+            Text="FiveDays REA - Instalação rápida";ClientSize=new Size(650,318);MinimumSize=new Size(666,357);FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
             BackColor=Color.FromArgb(16,24,32);ForeColor=Color.White;Font=new Font("Segoe UI",10);
-            var title=new Label(){Text="FiveDays REA",Font=new Font("Segoe UI",25,FontStyle.Bold),ForeColor=Color.FromArgb(102,222,238),AutoSize=true,Location=new Point(25,20)};
-            var desc=new Label(){Text="Selecione os modelos oficiais para instalar. O aplicativo já está embutido.\r\nDownloads são confirmados abaixo, com SHA-256 verificado. Um modelo de conversa por vez.",Location=new Point(28,67),Size=new Size(700,55)};
-            folder.Location=new Point(28,130);folder.Width=544;folder.Text=Program.DefaultInstallFolder();
-            browse.Text="Pasta de destino";browse.Location=new Point(582,128);browse.Width=149;browse.Click+=(a,b)=>{using(var d=new FolderBrowserDialog()){d.Description="Escolha uma pasta dedicada de instalação";if(d.ShowDialog()==DialogResult.OK){folder.Text=d.SelectedPath;Draw();}}};
-            locate.Text="Localizar GGUFs";locate.Location=new Point(28,168);locate.Width=162;locate.Click+=(a,b)=>{using(var d=new FolderBrowserDialog()){d.Description="Escolha a pasta que contém os GGUFs; somente nomes do catálogo serão consultados.";if(d.ShowDialog()==DialogResult.OK){sourceFolder=d.SelectedPath;Draw();}}};
-            all.Text="Todos";all.Location=new Point(200,168);all.Width=100;all.Click+=(a,b)=>{bool mark=models.CheckedItems.Count<entries.Length;for(int i=0;i<entries.Length;i++)models.SetItemChecked(i,mark||IsPresent(entries[i]));UpdateTotal();};
-            modelDest.Text="Destino dos modelos";modelDest.Location=new Point(310,168);modelDest.Width=195;modelDest.Click+=(a,b)=>{using(var d=new FolderBrowserDialog()){d.Description="Escolha o disco e a pasta dedicada para os modelos, ou crie uma pasta nova.";d.ShowNewFolderButton=true;if(d.ShowDialog()==DialogResult.OK){modelFolder=d.SelectedPath;sourceText.Text=modelFolder;Draw();}}};
-            sourceText.Text="Destino padrão: pasta do aplicativo";sourceText.Location=new Point(515,174);sourceText.Size=new Size(215,26);
-            models.SetBounds(28,211,702,160);models.CheckOnClick=true;models.BackColor=Color.FromArgb(23,38,52);models.ForeColor=Color.FromArgb(232,245,250);models.ItemCheck+=(a,b)=>BeginInvoke((MethodInvoker)(()=>UpdateTotal()));
-            total.SetBounds(28,380,702,44);total.Font=new Font("Segoe UI",13,FontStyle.Bold);total.ForeColor=Color.FromArgb(123,229,242);
-            opt.Text="Quero contribuir voluntariamente com exemplos selecionados por mim (sem monitoramento).";opt.Location=new Point(28,430);opt.Size=new Size(702,28);opt.Checked=false;
-            progress.Location=new Point(28,467);progress.Width=702;progress.Height=18;
-            state.Text="Treinamento tradicional por padrão. Nenhum arquivo privado será enviado.";state.Location=new Point(28,491);state.Size=new Size(702,43);
-            install.Text="Autorizar e instalar";install.Location=new Point(28,550);install.Size=new Size(193,36);install.Click+=(a,b)=>BeginInstall();
-            open.Text="Abrir FiveDays";open.Location=new Point(232,550);open.Size=new Size(174,36);open.Enabled=false;open.Click+=(a,b)=>{if(appPath!=null&&File.Exists(appPath))Process.Start(new ProcessStartInfo(appPath){WorkingDirectory=Path.GetDirectoryName(appPath),UseShellExecute=true});};
-            foreach(var btn in new[]{browse,locate,all,install,open,modelDest}){btn.BackColor=Color.FromArgb(36,70,80);btn.ForeColor=Color.White;btn.FlatStyle=FlatStyle.Flat;}
-            Controls.AddRange(new Control[]{title,desc,folder,browse,locate,all,modelDest,sourceText,models,total,opt,progress,state,install,open});
-            worker.WorkerReportsProgress=true;worker.DoWork+=(a,b)=>{var r=(InstallRequest)b.Argument;b.Result=r.upgradeOnly?Program.Upgrade(r.root,(n,msg)=>worker.ReportProgress(n,msg)):Program.Install(r.root,r.source,r.ids,r.contribute,(n,msg)=>worker.ReportProgress(n,msg),r.modelRoot);};
+            var title=new Label(){Text="FiveDays REA",Font=new Font("Segoe UI",25,FontStyle.Bold),ForeColor=Color.FromArgb(102,222,238),AutoSize=true,Location=new Point(24,18)};
+            var desc=new Label(){Text="Instalação rápida · Community Preview 0.2.4\r\nEscolha uma pasta dedicada. Os modelos serão escolhidos no aplicativo.",Location=new Point(27,67),Size=new Size(594,49)};
+            folder.SetBounds(27,128,464,29);folder.ReadOnly=true;folder.Text=Program.DefaultInstallFolder();
+            browse.Text="Escolher pasta";browse.SetBounds(502,126,120,32);browse.Click+=(a,b)=>{using(var d=new FolderBrowserDialog()){d.Description="Escolha o disco e crie ou selecione a pasta dedicada ao FiveDays.";d.ShowNewFolderButton=true;if(Directory.Exists(folder.Text))d.SelectedPath=folder.Text;if(d.ShowDialog()==DialogResult.OK){folder.Text=d.SelectedPath;UpdateLabel();}}};
+            progress.SetBounds(27,178,595,14);state.Text="Nenhum modelo será baixado durante a instalação.";state.SetBounds(27,202,595,50);
+            install.Text="Instalar e abrir";install.SetBounds(27,265,210,36);install.Click+=(a,b)=>BeginInstall();
+            open.Text="Abrir FiveDays";open.SetBounds(248,265,160,36);open.Enabled=false;open.Click+=(a,b)=>OpenFiveDays();
+            Controls.AddRange(new Control[]{title,desc,folder,browse,progress,state,install,open});
+            worker.WorkerReportsProgress=true;
+            worker.DoWork+=(a,b)=>{string root=(string)b.Argument;b.Result=Program.InstallAppOnly(root,(n,msg)=>worker.ReportProgress(n,msg));};
             worker.ProgressChanged+=(a,b)=>{progress.Value=Math.Max(0,Math.Min(100,b.ProgressPercentage));state.Text=(string)b.UserState;};
-            worker.RunWorkerCompleted+=(a,b)=>{folder.Enabled=browse.Enabled=locate.Enabled=all.Enabled=modelDest.Enabled=models.Enabled=install.Enabled=opt.Enabled=true;if(b.Error!=null){state.Text="Falha: "+b.Error.Message;return;}appPath=(string)b.Result;progress.Value=100;state.Text="Pronto. Abra o FiveDays e escolha um modelo.";open.Enabled=true;};
-            FormClosing+=(a,b)=>{if(worker.IsBusy){b.Cancel=true;MessageBox.Show("Aguarde a conclusão do download ou instalação.","FiveDays");}};
-            folder.Leave+=(a,b)=>Draw();Draw();
+            worker.RunWorkerCompleted+=(a,b)=>{folder.Enabled=browse.Enabled=install.Enabled=true;if(b.Error!=null){state.Text="Falha: "+b.Error.Message;return;}appPath=(string)b.Result;progress.Value=100;state.Text="Instalação concluída. Abrindo FiveDays...";open.Enabled=true;OpenFiveDays();};
+            FormClosing+=(a,b)=>{if(worker.IsBusy){b.Cancel=true;MessageBox.Show("Aguarde a conclusão da instalação.","FiveDays");}};
+            UpdateLabel();
         }
-        bool IsPresent(ModelItem m){try{return File.Exists(Program.InstalledPath(folder.Text,m,modelFolder));}catch{return false;}}
-        bool IsFound(ModelItem m){try{string f=Program.FoundPath(sourceFolder,m);return f!=null&&File.Exists(f);}catch{return false;}}
-        void Draw(){
-            updating=true;var old=new HashSet<string>();for(int i=0;i<models.Items.Count;i++)if(models.GetItemChecked(i))old.Add(entries[i].id);
-            models.Items.Clear();
-            foreach(var m in entries){
-                bool present=IsPresent(m),found=IsFound(m);string label=m.name+" · "+(m.bytes/1e9).ToString("F2")+" GB · "+(present?"já localizado":found?"encontrado na pasta":m.note);
-                models.Items.Add(label,present||found||m.id=="qwen15"||old.Contains(m.id));
-            }
-            updating=false;upgradeTarget=Program.CanUpgrade(folder.Text);install.Text=upgradeTarget?"Atualizar aplicativo":"Autorizar e instalar";UpdateTotal();
-        }
-        void UpdateTotal(){
-            if(updating||models.Items.Count!=entries.Length)return;
-            if(upgradeTarget){total.Text="Atualizacao do aplicativo: sem baixar modelos ou runtime.";return;}
-            long bytes=0,copy=0,selected=0;
-            for(int i=0;i<entries.Length;i++)if(models.GetItemChecked(i)){var m=entries[i];selected+=m.bytes;if(!IsPresent(m)){if(IsFound(m))copy+=m.bytes;else bytes+=m.bytes;}}
-            total.Text=String.Format("Download: {0:F2} GB  |  Cópia local: {1:F2} GB  |  Seleção: {2:F2} GB",bytes/1e9,copy/1e9,selected/1e9);
-        }
+        void UpdateLabel(){install.Text=Program.CanUpgrade(folder.Text)?"Atualizar e abrir":"Instalar e abrir";state.Text="Nenhum modelo será baixado durante a instalação.";}
         void BeginInstall(){
             if(worker.IsBusy)return;
-            if(String.IsNullOrWhiteSpace(folder.Text)){state.Text="Selecione uma pasta.";return;}
-            if(Program.CanUpgrade(folder.Text)){
-                if(MessageBox.Show("Feche o FiveDays antes de continuar. Atualizar somente o aplicativo, preservando o EXE anterior, modelos e dados locais?","Confirmar atualizacao",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
-                open.Enabled=false;folder.Enabled=browse.Enabled=locate.Enabled=all.Enabled=modelDest.Enabled=models.Enabled=install.Enabled=opt.Enabled=false;
-                worker.RunWorkerAsync(new InstallRequest{root=folder.Text.Trim(),upgradeOnly=true});return;
-            }
-            var ids=Enumerable.Range(0,entries.Length).Where(i=>models.GetItemChecked(i)).Select(i=>entries[i].id).ToArray();
-            if(ids.Length==0){state.Text="Selecione pelo menos um modelo.";return;}
-            if(MessageBox.Show(total.Text+"\r\nInstalar a seleção e o runtime oficial se necessário? Nenhum programa será executado automaticamente.","Confirmar instalação",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
-            open.Enabled=false;folder.Enabled=browse.Enabled=locate.Enabled=all.Enabled=modelDest.Enabled=models.Enabled=install.Enabled=opt.Enabled=false;
-            worker.RunWorkerAsync(new InstallRequest{root=folder.Text.Trim(),source=sourceFolder,ids=ids,contribute=opt.Checked,modelRoot=modelFolder});
+            if(String.IsNullOrWhiteSpace(folder.Text)){state.Text="Escolha uma pasta.";return;}
+            open.Enabled=false;folder.Enabled=browse.Enabled=install.Enabled=false;
+            worker.RunWorkerAsync(folder.Text.Trim());
+        }
+        void OpenFiveDays(){
+            try{
+                if(String.IsNullOrWhiteSpace(appPath)||!File.Exists(appPath))throw new IOException("Aplicativo não localizado.");
+                Process.Start(new ProcessStartInfo(appPath){WorkingDirectory=Path.GetDirectoryName(appPath),UseShellExecute=true});
+                state.Text="FiveDays aberto. Escolha os modelos desejados na primeira abertura.";
+            }catch(Exception e){state.Text="Instalado, mas não abriu: "+e.Message;}
         }
     }
 }

@@ -10,11 +10,11 @@ O Qwen2.5 Coder 1.5B Instruct Q4_K_M é o modelo recomendado nesta prévia. O do
 
 ## Instalação dos modelos curados
 
-No instalador ou em Catálogo IA → Gerenciar modelos, selecione os modelos, revise o total em GB e autorize o download. Se já tem o GGUF em outra pasta, use Localizar pasta de GGUFs. Os arquivos devem ter o nome e SHA-256 oficiais definidos em [models-approved.json](static/models-approved.json). Arquivo encontrado não significa inferência validada. O embedding não é modelo de conversa.
+Na primeira abertura ou em Catálogo IA → Gerenciar modelos, selecione os modelos, revise o total em GB e autorize o download. Se já tem o GGUF em outra pasta, use Localizar pasta de GGUFs. Os arquivos devem ter o nome e SHA-256 oficiais definidos em [models-approved.json](static/models-approved.json). Arquivo encontrado não significa inferência validada. O embedding não é modelo de conversa.
 
 ## Referências públicas dos modelos do FiveDays principal
 
-As fontes abaixo são dos modelos de base utilizados ou avaliados no projeto principal. Os tamanhos são dos artefatos locais históricos, não garantia da versão disponível hoje. As quantizações privadas e os pesos ajustados não foram publicados. **Você não precisa baixar todos.** O seletor 0.2 registra Qwen 1.5B, Qwen 7B, IBM Granite H-Micro, OLMoE e Qwen Embedding (arquivo vetorial opcional). As opções adicionais são experimentais e não foram validadas por inferência real nesta edição. Qwen3.5, DeepSeek e outros modelos privados continuam referências, não opções do instalador.
+As fontes abaixo são dos modelos de base utilizados ou avaliados no projeto principal. Os tamanhos são dos artefatos locais históricos, não garantia da versão disponível hoje. As quantizações privadas e os pesos ajustados não foram publicados. **Você não precisa baixar todos.** O seletor 0.2 registra Qwen 1.5B, Qwen 7B, IBM Granite H-Micro, OLMoE e Qwen Embedding (arquivo vetorial opcional). As opções adicionais são experimentais e não foram validadas por inferência real nesta edição. Qwen3.5, DeepSeek e outros modelos privados continuam referências, não opções do catálogo comunitário.
 
 | Modelo de referência | Tamanho local aproximado | Fonte oficial |
 |---|---:|---|

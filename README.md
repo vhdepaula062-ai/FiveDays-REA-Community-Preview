@@ -6,21 +6,22 @@ Prévia experimental para testar o chat local, a interface R38, a organização 
 
 **[Baixar FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe)**
 
-1. Baixe o instalador e execute-o em Windows x64.
-2. Escolha a pasta de instalação e os modelos oficiais no checklist. O instalador indica os localizados, calcula os GB de download e cópia, e permite escolher uma pasta de GGUFs. Clique **Autorizar e instalar**, confirme a seleção e aguarde.
-3. Quando finalizar, clique **Abrir FiveDays**. Em IA Local, atualize a lista, selecione Qwen2.5 Coder 1.5B e clique **Carregar**. Depois use Engine Talking.
+1. Baixe o instalador corrigido e execute-o em Windows x64.
+2. Clique em **Escolher pasta**, selecione o disco e crie ou escolha uma pasta dedicada ao FiveDays. Clique **Instalar e abrir**.
+3. Na primeira abertura do FiveDays, escolha os modelos que deseja usar no checklist, confira o espaço e autorize o download. Em IA Local, atualize a lista, selecione o modelo e clique **Carregar**.
 
-O instalador inclui o aplicativo portátil e seus arquivos locais. Baixa os modelos oficiais que você escolher (1,12 GB a cerca de 12,59 GB incluindo todos os opcionais) e o runtime CPU llama.cpp durante a primeira instalação, valida SHA-256 e não substitui arquivos existentes diferentes. Não exige Python, Git, CMD ou PowerShell dos testers. O download requer internet. Alguns sistemas podem precisar do [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) instalado.
+A instalação inicial extrai somente o aplicativo embutido e os documentos, sem baixar modelos nem runtime. O download opcional e o destino dos modelos ficam dentro do próprio aplicativo. Não exige Python, Git, CMD ou PowerShell para instalar. O download dos modelos precisa de internet. Alguns sistemas podem precisar do [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) instalado.
 
-SHA-256 do instalador: consulte o manifesto público update-manifest.json.
+**Correção do Setup 0.2.4-r1:** falha de abertura WinForms causada por atualização da lista antes da criação da janela, reproduzida e corrigida. SHA-256 do instalador atual da main: [setup-manifest.json](setup-manifest.json). O aplicativo 0.2.4, os pesos e o manifesto da tag histórica permanecem inalterados. O instalador não possui assinatura digital comercial; não desative proteções do Windows.
 
-**Validação:** instalador compilado; teste interno do aplicativo embutido e hash aprovado. A instalação completa, download real e primeira resposta ainda precisam ser validados em um Windows limpo. O arquivo não possui assinatura digital comercial. Não desative proteções do Windows para executá-lo.
+**Validação:** autoteste do pacote, criação e abertura da janela WinForms, instalação local em pasta fictícia, preservação de dados e recusa de pasta ocupada/raiz do disco passaram. A instalação no computador do membro e a inferência ainda precisam ser confirmadas.
 
 ## Instalar pelo CMD usando Git
 
 ```cmd
 git clone https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview.git
 cd FiveDays-REA-Community-Preview
+start "" "FiveDays Community Setup.exe"
 ```
 
 Ou envie a uma LLM: **Instale o FiveDays para mim a partir deste repositório e siga o arquivo LLM-INSTALL.md.**
@@ -48,7 +49,7 @@ As quatro imagens abaixo são capturas da interface realmente renderizada a part
 
 ### 0. Modelos na primeira abertura
 
-Use o checklist do instalador ou o diálogo da Community Preview quando não houver modelo de conversa. O programa também permite abrir **Catálogo IA → Gerenciar modelos**, localizar apenas uma pasta escolhida, verificar os hashes, selecionar todos os modelos curados ou apenas um. A Home exibe o estado da versão instalada e o botão para o Discord da comunidade. A consulta usa a API oficial do GitHub Contents, sem autenticação, evitando o cache desatualizado do CDN raw; a interface indica se esta é a última versão, se existe atualização ou se a conexão falhou. A Home consulta a versão do repositório oficial, notifica se houver atualização e oferece o download do instalador; não troca o executável automaticamente.
+Use o diálogo da Community Preview quando não houver modelo de conversa. O programa também permite abrir **Catálogo IA → Gerenciar modelos**, localizar apenas uma pasta escolhida, verificar os hashes, selecionar todos os modelos curados ou apenas um. A Home exibe o estado da versão instalada e o botão para o Discord da comunidade. A consulta usa a API oficial do GitHub Contents, sem autenticação, evitando o cache desatualizado do CDN raw; a interface indica se esta é a última versão, se existe atualização ou se a conexão falhou. A Home consulta a versão do repositório oficial, notifica se houver atualização e oferece o download do instalador; não troca o executável automaticamente.
 
 ![Checklist de modelos com dados simulados](docs/04-checklist.jpg)
 
@@ -58,7 +59,7 @@ Abra o FiveDays após a instalação. Na lateral esquerda, encontre **IA Local**
 ![Home da Community Preview](docs/01-home.jpg)
 
 ### 2. Catálogo IA e modelo inicial
-Clique em **Catálogo IA**, selecione Qwen2.5 Coder 1.5B. Se estiver ausente, execute o instalador ou siga o [guia de modelos](MODELOS.md). Em IA Local/Engine Talking, atualize, escolha o modelo e confirme **Carregar**.
+Clique em **Catálogo IA**, selecione Qwen2.5 Coder 1.5B. Se estiver ausente, abra **Catálogo IA → Gerenciar modelos** ou siga o [guia de modelos](MODELOS.md). Em IA Local/Engine Talking, atualize, escolha o modelo e confirme **Carregar**.
 
 ![Catálogo IA em demonstração](docs/02-catalogo.jpg)
 
@@ -109,8 +110,8 @@ SHA-256 do executável desta prévia: c8b53fb873bf88145c2094ab80c19b5522af81db34
 
 ## Novidades 0.2.4
 
-- **Atualização interna:** na Home, clique Verificar e Atualizar agora. O FiveDays baixa somente o EXE da tag oficial, valida SHA-256, prepara a substituição no mesmo diretório, guarda um backup gerenciado da versão anterior e reabre. Não instala novamente nem baixa os modelos. A versão 0.2.3 e anteriores precisam do Setup 0.2.4 uma última vez, escolhendo a pasta original e Atualizar aplicativo, para adquirir o atualizador interno.
-- **Destino dos modelos:** escolha uma pasta em outro disco pelo instalador ou pela tela Gerenciar modelos, inclusive criar pasta nova. A localização é guardada em local-data/model-location.json. Os modelos anteriores não são removidos ou movidos automaticamente. O runtime permanece na pasta do aplicativo; modelos e embeddings usam o destino escolhido. O espaço necessário é conferido no disco selecionado.
+- **Atualização interna:** na Home, clique Verificar e Atualizar agora. O FiveDays baixa somente o EXE da tag oficial, valida SHA-256, prepara a substituição no mesmo diretório, guarda um backup gerenciado da versão anterior e reabre. Não instala novamente nem baixa os modelos. A versão 0.2.3 e anteriores precisam do Setup 0.2.4 uma última vez, escolhendo a pasta original e **Atualizar e abrir**, para adquirir o atualizador interno.
+- **Destino dos modelos:** escolha uma pasta em outro disco pela tela Gerenciar modelos, inclusive criar pasta nova. A localização é guardada em local-data/model-location.json. Os modelos anteriores não são removidos ou movidos automaticamente. O runtime permanece na pasta do aplicativo; modelos e embeddings usam o destino escolhido. O espaço necessário é conferido no disco selecionado.
 
 ## Desinstalação no Windows
 

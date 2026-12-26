@@ -6,7 +6,7 @@ Envie ao seu assistente de programação ou computador:
 
 ## Opção mais simples: instalador único
 
-Baixe o [FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe), confira o SHA-256 em update-manifest.json, explique ao usuário o download e peça que ele selecione os modelos curados que o usuário escolher, confira os GB e confirme a instalação na janela do Setup. Não é necessário usar CMD ou PowerShell. Confirme o modelo e teste o chat após a instalação.
+Baixe o [FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe), confira o SHA-256 em setup-manifest.json, peça que o usuário escolha uma pasta dedicada e clique Instalar e abrir. O Setup não baixa modelos. No primeiro uso, mostre o checklist de modelos no aplicativo, confira os GB e confirme os downloads desejados com o usuário. Não é necessário usar CMD ou PowerShell. Confirme o modelo e teste o chat após a instalação.
 
 ## Guia alternativo para o assistente (Git ou ZIP)
 
@@ -38,4 +38,4 @@ O usuário digita SIM se concordar. O script baixa e verifica os dois arquivos o
 Não instale os modelos experimentais ou privados, automações ou ferramentas não previstas. Não entre em outras contas, não leia credenciais ou arquivos pessoais, não encerre outros programas, não faça mudanças de segurança ou de administração, não execute código sugerido pelo chat. Não declare sucesso sem verificação. Em caso de RAM insuficiente, informe o problema e não force a instalação. Esta prévia ainda precisa de validação em computadores limpos dos testers.
 
 
-Para atualização de instalação reconhecida, feche o aplicativo, execute o instalador 0.2.3 e escolha a pasta anterior. O modo Atualizar aplicativo preserva modelos, dados e backup do EXE original. Consulte o manifesto e confira hashes antes de executar. Relatórios de treinamento: https://github.com/vhdepaula062-ai/FiveDays-Community-Training-Reports.
+Para atualização de instalação reconhecida, feche o aplicativo, execute o instalador corrigido da main e escolha a pasta anterior. O modo Atualizar e abrir preserva modelos, dados e backup do EXE original. Consulte o manifesto e confira hashes antes de executar. Relatórios de treinamento: https://github.com/vhdepaula062-ai/FiveDays-Community-Training-Reports.
