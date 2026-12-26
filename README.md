@@ -111,3 +111,18 @@ SHA-256 do executável desta prévia: c8b53fb873bf88145c2094ab80c19b5522af81db34
 
 - **Atualização interna:** na Home, clique Verificar e Atualizar agora. O FiveDays baixa somente o EXE da tag oficial, valida SHA-256, prepara a substituição no mesmo diretório, guarda um backup gerenciado da versão anterior e reabre. Não instala novamente nem baixa os modelos. A versão 0.2.3 e anteriores precisam do Setup 0.2.4 uma última vez, escolhendo a pasta original e Atualizar aplicativo, para adquirir o atualizador interno.
 - **Destino dos modelos:** escolha uma pasta em outro disco pelo instalador ou pela tela Gerenciar modelos, inclusive criar pasta nova. A localização é guardada em local-data/model-location.json. Os modelos anteriores não são removidos ou movidos automaticamente. O runtime permanece na pasta do aplicativo; modelos e embeddings usam o destino escolhido. O espaço necessário é conferido no disco selecionado.
+
+## Desinstalação no Windows
+
+Baixe `Desinstalar-FiveDays.cmd` e `Desinstalar-FiveDays.ps1` juntos deste repositório. Execute o CMD **fora da pasta instalada**, feche o aplicativo e informe a pasta dedicada ao FiveDays Community Preview. Escolha **1 para retirar o aplicativo e preservar pesos e dados** (a pasta do runtime interno também permanece para reutilização), ou **2 para remover toda a instalação, inclusive pesos e dados internos**. Modelos externos ou compartilhados nunca são removidos.
+
+O desinstalador valida a identidade da aplicação (hash oficial das versões 0.2–0.2.4), recusa checkouts, arquivos desconhecidos, pastas compartilhadas e links. Mostra o destino, a quantidade de arquivos e os itens a remover. Só prossegue quando você digita a confirmação indicada; envia os itens à Lixeira do Windows. Faça backup antes. Esvazie a Lixeira manualmente apenas se desejar liberar espaço. Não há modo silencioso.
+
+Prévia sem remover nada:
+
+```cmd
+Desinstalar-FiveDays.cmd -InstallDir "C:\caminho\FiveDaysCommunity-0.2.4" -Mode PreserveWeights -Preview
+Desinstalar-FiveDays.cmd -InstallDir "C:\caminho\FiveDaysCommunity-0.2.4" -Mode Full -Preview
+```
+
+Versões futuras precisam manter os hashes do desinstalador atualizados. Se a política de scripts do Windows impedir a execução, não desative a proteção; use a remoção manual após conferir o conteúdo da pasta dedicada.
