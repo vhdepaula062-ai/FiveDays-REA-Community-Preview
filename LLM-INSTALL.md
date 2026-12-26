@@ -36,3 +36,6 @@ O usuário digita SIM se concordar. O script baixa e verifica os dois arquivos o
 ## O que não fazer
 
 Não instale os modelos experimentais ou privados, automações ou ferramentas não previstas. Não entre em outras contas, não leia credenciais ou arquivos pessoais, não encerre outros programas, não faça mudanças de segurança ou de administração, não execute código sugerido pelo chat. Não declare sucesso sem verificação. Em caso de RAM insuficiente, informe o problema e não force a instalação. Esta prévia ainda precisa de validação em computadores limpos dos testers.
+
+
+Para atualização de instalação reconhecida, feche o aplicativo, execute o instalador 0.2.3 e escolha a pasta anterior. O modo Atualizar aplicativo preserva modelos, dados e backup do EXE original. Consulte o manifesto e confira hashes antes de executar. Relatórios de treinamento: https://github.com/vhdepaula062-ai/FiveDays-Community-Training-Reports.

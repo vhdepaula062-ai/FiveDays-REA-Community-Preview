@@ -28,3 +28,5 @@ Exemplo de registro de evidência: nome do modelo/revisão, número real de pass
 > Leia TREINAMENTO.md e training-plan.json do FiveDays. Proponha um exercício sintético de programação geral e um protocolo de avaliação. Não inicie treino, transmissão ou publicação até eu revisar e autorizar as etapas.
 
 O plano JSON é declarativo e serve como referência, não como ordem para executar ações no computador ou serviços externos.
+
+Central de relatórios: https://github.com/vhdepaula062-ai/FiveDays-Community-Training-Reports. Cada membro revisa seus resultados e abre um pull request; o mantenedor verifica as contribuições e decide a promoção de candidatos.

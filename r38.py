@@ -3,15 +3,16 @@ from pathlib import Path
 import webview
 from localchat import LocalChat,catalog,EMBEDDING,RUNTIME
 import model_install
+import community_features
 ASSETS=Path(getattr(sys,'_MEIPASS',Path(__file__).parent))/'static'
 ROOT=Path(sys.executable).resolve().parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
 DATA=ROOT/'local-data'
-CURRENT_VERSION="0.2.2"
+CURRENT_VERSION="0.2.3"
 def learning():
     return dict(rounds=0,steps=0,registry=0,recent=0,legacy=0,lessons=0,models=len(catalog()),rows=[],warnings=['Esta edição comunitária não inclui pesos ajustados, checkpoints ou histórico privado.'],updated=datetime.datetime.now().astimezone().isoformat(timespec='seconds'),snapshot='Community Preview: sem histórico de treinamento local')
 class Bridge:
     def __init__(self):
-        self._engine=LocalChat();self._lock=threading.Lock();self._window=None;self._maximized=False;self._source_models=None;self._install_status=dict(state="idle",file="",percent=0)
+        self._evidence=community_features.Evidence();self._engine=LocalChat();self._lock=threading.Lock();self._window=None;self._maximized=False;self._source_models=None;self._install_status=dict(state="idle",file="",percent=0)
     def models(self):
         models=[]
         for title,path in catalog().items():
@@ -108,7 +109,30 @@ class Bridge:
         except FileExistsError:return dict(ok=False,error='Arquivo já existe. Escolha outro nome.')
         except OSError as e:return dict(ok=False,error=str(e)[:200])
     def external_presence(self):
-        return dict(providers=[])
+        return dict(providers=community_features.provider_catalog())
+    def ollama_models(self):
+        try:return dict(ok=True,models=community_features.local_inference_models())
+        except Exception:return dict(ok=False,error="Ollama local nao respondeu. Abra o aplicativo e tente novamente.")
+    def ollama_text(self,name,question,reviewed):
+        if not self._lock.acquire(blocking=False):return dict(ok=False,error="Aguarde a operacao atual.")
+        try:return dict(ok=True,**community_features.local_text_answer(name,question,reviewed))
+        except Exception:return dict(ok=False,error="Nao foi possivel obter uma resposta local de texto.")
+        finally:self._lock.release()
+    def contribution_folder(self):
+        if self._window is None:return dict(ok=False)
+        paths=self._window.create_file_dialog(webview.FileDialog.FOLDER,allow_multiple=False)
+        if not paths:return dict(ok=False)
+        try:return dict(ok=True,**self._evidence.select(paths[0]))
+        except Exception:return dict(ok=False,error="Selecione uma pasta local de resultados valida.")
+    def contribution_preview(self,key):
+        try:return dict(ok=True,**self._evidence.preview(key))
+        except Exception:return dict(ok=False,error="Arquivo invalido, alterado ou nao legivel como texto UTF-8.")
+    def contribution_export(self,keys,confirmed):
+        if self._window is None or confirmed is not True:return dict(ok=False)
+        picked=self._window.create_file_dialog(webview.FileDialog.SAVE,save_filename="FiveDays-Colab-candidato.zip")
+        if not picked:return dict(ok=False)
+        try:return dict(ok=True,**self._evidence.export(keys,confirmed,picked[0]))
+        except Exception:return dict(ok=False,error="Revise todos os arquivos e escolha um ZIP novo.")
     def save_package(self,records):
         if self._window is None:return dict(ok=False,error='Janela indisponível.')
         if not isinstance(records,dict) or not records or len(records)>5:return dict(ok=False,error='Selecione registros de texto.')

@@ -23,7 +23,23 @@ document.getElementById('createGenerate').onclick=async()=>{const item=createPro
 document.getElementById('createSave').onclick=()=>save(lastGenerated,'createStatus');
 document.addEventListener('click',e=>{if(e.target.closest('[data-page="creation"]'))fillCreateModels()});
 const providers=['OpenAI Codex','Google Antigravity','Anthropic Claude Code','OpenCode'];
-async function providerDetection(){try{const d=await pywebview.api.external_presence(),root=document.getElementById('providerCards');root.replaceChildren();for(const p of d.providers){const card=document.createElement('div');card.className='provider-card';const title=document.createElement('strong');title.textContent=p.name;const badge=document.createElement('span');badge.className='pill';badge.textContent=p.detected?'Encontrado no PATH':'Não verificado';const detail=document.createElement('small');detail.textContent='Handoff manual. Nenhuma execução automática.';card.append(title,badge,detail);root.append(card)}}catch{document.getElementById('providerCards').textContent='Detecção indisponível.'}}
+let manualProviders=new Set();
+function rebuildExternalOptions(names){const sel=document.getElementById('extProvider'),prior=sel.value;sel.replaceChildren();for(const name of [...new Set([...names,...manualProviders])]){const opt=document.createElement('option');opt.value=name;opt.textContent=name;sel.append(opt)}if([...sel.options].some(o=>o.value===prior))sel.value=prior;updateExt()}
+let detectedProviderNames=[];
+async function providerDetection(){
+ const root=document.getElementById('providerCards');root.replaceChildren();
+ try{
+ const d=await pywebview.api.external_presence();detectedProviderNames=d.providers.map(p=>p.name);
+ for(const p of d.providers){
+ const card=document.createElement('div');card.className='provider-card';
+ const title=document.createElement('strong');title.textContent=p.name;
+ const badge=document.createElement('span');badge.className='pill';badge.textContent=p.detected?'Identificado: '+p.source:'Não identificado';
+ const detail=document.createElement('small');detail.textContent=p.mode==='local_text'?'Conversa local via Ollama, após verificação explícita.':'Transferência manual de texto; API de conversa não verificada.';
+ card.append(title,badge,detail);root.append(card);
+ }rebuildExternalOptions(detectedProviderNames);
+ }catch{root.textContent='Detecção indisponível. Cadastre um destinatário manualmente.';rebuildExternalOptions(detectedProviderNames)}
+}
+document.getElementById('extCustomAdd').onclick=()=>{const input=document.getElementById('extCustom'),name=input.value.trim();if(!name||name.length>80||manualProviders.size>=30)return;manualProviders.add(name);rebuildExternalOptions(detectedProviderNames);document.getElementById('extProvider').value=name;input.value='';document.getElementById('extStatus').textContent='Destinatário cadastrado nesta sessão; conexão não verificada.'};
 function updateExt(){const enabled=document.getElementById('extEnabled').checked;for(const id of ['extProvider','extPrompt','extReviewed'])document.getElementById(id).disabled=!enabled;document.getElementById('extCopy').disabled=!enabled||!document.getElementById('extReviewed').checked}
 document.getElementById('extEnabled').onchange=updateExt;document.getElementById('extReviewed').onchange=updateExt;
 document.getElementById('extCopy').onclick=async()=>{if(!document.getElementById('extEnabled').checked||!document.getElementById('extReviewed').checked)return;const q=document.getElementById('extPrompt').value.trim();if(!q)return;try{await navigator.clipboard.writeText(q);document.getElementById('extStatus').textContent='Mensagem copiada para '+document.getElementById('extProvider').value+'. Nada foi enviado.'}catch{document.getElementById('extStatus').textContent='Selecione e copie o texto manualmente.'}};

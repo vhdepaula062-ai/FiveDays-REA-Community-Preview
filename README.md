@@ -1,6 +1,6 @@
-# FiveDays REA — Community Preview 0.2.2
+# FiveDays REA — Community Preview 0.2.3
 
-Prévia experimental para testar o chat local, a interface R38, a organização manual de projetos, a biblioteca de texto e a revisão/relatório manual. **Não é a edição privada completa**. Não inclui automação de pentest, execução de código gerado, ferramentas externas, histórico, pesos treinados, dados, credenciais, modelos ou runtime do computador do mantenedor.
+Prévia experimental para testar o chat local, a interface R38, a organização manual de projetos, a biblioteca de texto e a revisão/relatório manual. **Não é a edição privada completa**. Não inclui automação de pentest, execução de código gerado, execução de agentes externos, histórico, pesos treinados, dados, credenciais, modelos ou runtime do computador do mantenedor.
 
 ## Baixar e instalar — um único executável
 
@@ -98,3 +98,10 @@ Fonte do aplicativo disponível para avaliação. A licença específica do cód
 
 
 SHA-256 do executável desta prévia: c8b53fb873bf88145c2094ab80c19b5522af81db3416bf7c252fa10ecd8c8502
+
+
+## Novidades 0.2.3
+
+- Home: **Contribuir treinamento · Google Colab**. Baixe os resultados do seu treino, selecione sua pasta, revise as evidências textuais e exporte um ZIP candidato com hashes. Envie os relatórios revisados por PR ao [repositório comunitário de relatórios](https://github.com/vhdepaula062-ai/FiveDays-Community-Training-Reports). Não há envio automático, acesso a outros aplicativos, inclusão de pesos ou promoção automática.
+- LLMs externas: catálogo de 15 nomes, reconhecimento por PATH/lista de apps, cadastro manual e conversa de texto opcional pelo Ollama local. A detecção não comprova que uma API é compatível. OpenBot e outros agentes continuam com transferência manual; nenhuma execução de agentes ou ferramentas externas.
+- Atualização: na Home, use **Verificar** e baixe o instalador oficial. Feche o FiveDays, selecione a pasta da versão instalada (0.2.0, 0.2.1 ou 0.2.2 reconhecida por SHA-256) e escolha **Atualizar aplicativo**. O aplicativo é substituído somente se o hash corresponder à versão oficial anterior, com backup do EXE anterior; não há novo download de modelos, alteração de dados locais ou lançamento automático. Se a instalação antiga não for reconhecida, use uma pasta nova sem sobrescrever arquivos.

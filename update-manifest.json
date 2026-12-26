@@ -1,6 +1,6 @@
 {
-  "version": "0.2.2",
-  "setup_sha256": "827d0ea6e73e92d4af9eb707ce6b6428d6d8073ab62a6c9fdeca5b4c23fb440c",
-  "app_sha256": "c8b53fb873bf88145c2094ab80c19b5522af81db3416bf7c252fa10ecd8c8502",
-  "notes": "Consulta oficial ao GitHub Contents e card estável durante verificação."
+  "version": "0.2.3",
+  "setup_sha256": "893aadff4334f43b94b4f2dde00e208d073b0f41cae5b758271c94923dfef522",
+  "app_sha256": "4627e41e52293555a8c340a9f244a198750021569af969b40a2c77cf1ed8ccf6",
+  "notes": "Contribuicao Colab com revisao e ZIP candidato; catalogo de provedores; conversa textual local Ollama; upgrade com backup, sem baixar modelos ou alterar dados."
 }

@@ -21,7 +21,7 @@ namespace FiveDaysCommunitySetup {
     static class Program {
         public const string ModelSha="cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046";
         public const string RuntimeSha="3b6f60586da145371cea04ed3a1d02dea58122b4cc33a5885e304194663d7b13";
-        public const string AppSha="c8b53fb873bf88145c2094ab80c19b5522af81db3416bf7c252fa10ecd8c8502";
+        public const string AppSha="4627e41e52293555a8c340a9f244a198750021569af969b40a2c77cf1ed8ccf6";
         public const string AppName="FiveDays Community Preview.exe";
         public const string ModelName="qwen2.5-coder-1.5b-instruct-q4_k_m.gguf";
         static readonly string ExpectedAppSha=AppSha.Replace(" ","");
@@ -35,11 +35,59 @@ namespace FiveDaysCommunitySetup {
         public static string FoundPath(string folder,ModelItem m){
             string group=m.kind=="embedding"?"embedding":"models";
             var roots=new List<string>(); if(!String.IsNullOrWhiteSpace(folder))roots.Add(folder);
+            roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FiveDaysCommunity-0.2.2","local-models"));
             roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FiveDaysCommunity-0.2.1","local-models"));
             roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FiveDaysCommunity-0.2","local-models"));
             foreach(var root in roots)foreach(var path in new[]{Path.Combine(root,m.file),Path.Combine(root,group,m.file),Path.Combine(root,"local-models",group,m.file)})
                 if(File.Exists(path))return path;
             return null;
+        }
+        static readonly string[] PreviousAppHashes={
+            "fb0b9b327b0fdfa26491d3459c9b2dce40fa0becaf8811ecb4a1ec8e5d635819",
+            "d93bf33520973db5dc488961034892d7c116889d09d310e48fc7b4ad259fada0",
+            "c8b53fb873bf88145c2094ab80c19b5522af81db3416bf7c252fa10ecd8c8502"
+        };
+        static bool PlainPath(string root,string app){
+            var dir=new DirectoryInfo(root);
+            while(dir!=null){if((dir.Attributes&FileAttributes.ReparsePoint)!=0)return false;dir=dir.Parent;}
+            return (File.GetAttributes(app)&FileAttributes.ReparsePoint)==0;
+        }
+        public static bool CanUpgrade(string root){
+            try{
+                root=Path.GetFullPath(root);
+                string app=Path.Combine(root,AppName);
+                return !Path.GetPathRoot(root).Equals(root,StringComparison.OrdinalIgnoreCase)&&File.Exists(app)&&PlainPath(root,app)&&PreviousAppHashes.Contains(HashFile(app));
+            }catch{return false;}
+        }
+        public static string DefaultInstallFolder(){
+            string home=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            foreach(string version in new[]{"0.2.2","0.2.1","0.2"}){
+                string path=Path.Combine(home,"FiveDaysCommunity-"+version);
+                if(CanUpgrade(path))return path;
+            }
+            return Path.Combine(home,"FiveDaysCommunity-0.2.3");
+        }
+        public static string Upgrade(string root,Action<int,string> progress){
+            root=Path.GetFullPath(root);
+            if(!CanUpgrade(root))throw new IOException("Instalacao anterior nao reconhecida; nenhum aplicativo foi substituido.");
+            string app=Path.Combine(root,AppName);
+            string prior=HashFile(app);
+            string nonce=Guid.NewGuid().ToString("N");
+            string stage=Path.Combine(root,"FiveDays-update-"+nonce+".stage");
+            string backup=Path.Combine(root,"FiveDays-previous-"+nonce+".bak");
+            progress(5,"Conferindo pacote e versao anterior...");
+            VerifyPayload();
+            using(var stream=Payload())using(var z=new ZipArchive(stream,ZipArchiveMode.Read))
+            using(var es=z.GetEntry(AppName).Open())using(var f=new FileStream(stage,FileMode.CreateNew))es.CopyTo(f);
+            if(HashFile(stage)!=ExpectedAppSha||HashFile(app)!=prior||!CanUpgrade(root))throw new IOException("Hash alterado. Atualizacao nao aplicada.");
+            progress(80,"Substituindo somente o aplicativo; mantenha o FiveDays fechado.");
+            File.Replace(stage,app,backup);
+            if(HashFile(app)!=ExpectedAppSha||HashFile(backup)!=prior){
+                File.Replace(backup,app,Path.Combine(root,"FiveDays-failed-"+nonce+".bak"));
+                throw new IOException("Validacao falhou; aplicativo anterior restaurado.");
+            }
+            progress(100,"Atualizado; backup do EXE anterior preservado. Modelos e dados intactos.");
+            return app;
         }
         static string Hash(Stream s){ using(var h=SHA256.Create()) return BitConverter.ToString(h.ComputeHash(s)).Replace("-","").ToLowerInvariant(); }
         static string HashFile(string s){using(var f=File.OpenRead(s))return Hash(f);}
@@ -152,19 +200,19 @@ namespace FiveDaysCommunitySetup {
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);Application.Run(new SetupWindow());
         }
     }
-    class InstallRequest {public string root,source;public string[] ids;public bool contribute;}
+    class InstallRequest {public string root,source;public string[] ids;public bool contribute,upgradeOnly;}
     class SetupWindow:Form{
         readonly TextBox folder=new TextBox();readonly Button browse=new Button(),locate=new Button(),all=new Button(),install=new Button(),open=new Button();
         readonly CheckedListBox models=new CheckedListBox();readonly Label state=new Label(),total=new Label(),sourceText=new Label();readonly ProgressBar progress=new ProgressBar();
-        readonly CheckBox opt=new CheckBox();string appPath,sourceFolder;bool updating;
+        readonly CheckBox opt=new CheckBox();string appPath,sourceFolder;bool updating,upgradeTarget;
         readonly ModelItem[] entries=Program.Models();
         readonly BackgroundWorker worker=new BackgroundWorker();
         public SetupWindow(){
-            Text="FiveDays REA - Community Preview 0.2.2";ClientSize=new Size(760,600);MinimumSize=new Size(770,640);StartPosition=FormStartPosition.CenterScreen;
+            Text="FiveDays REA - Community Preview 0.2.3";ClientSize=new Size(760,600);MinimumSize=new Size(770,640);StartPosition=FormStartPosition.CenterScreen;
             BackColor=Color.FromArgb(16,24,32);ForeColor=Color.White;Font=new Font("Segoe UI",10);
             var title=new Label(){Text="FiveDays REA",Font=new Font("Segoe UI",25,FontStyle.Bold),ForeColor=Color.FromArgb(102,222,238),AutoSize=true,Location=new Point(25,20)};
             var desc=new Label(){Text="Selecione os modelos oficiais para instalar. O aplicativo já está embutido.\r\nDownloads são confirmados abaixo, com SHA-256 verificado. Um modelo de conversa por vez.",Location=new Point(28,67),Size=new Size(700,55)};
-            folder.Location=new Point(28,130);folder.Width=544;folder.Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FiveDaysCommunity-0.2.2");
+            folder.Location=new Point(28,130);folder.Width=544;folder.Text=Program.DefaultInstallFolder();
             browse.Text="Pasta de destino";browse.Location=new Point(582,128);browse.Width=149;browse.Click+=(a,b)=>{using(var d=new FolderBrowserDialog()){d.Description="Escolha uma pasta dedicada de instalação";if(d.ShowDialog()==DialogResult.OK){folder.Text=d.SelectedPath;Draw();}}};
             locate.Text="Localizar GGUFs";locate.Location=new Point(28,168);locate.Width=162;locate.Click+=(a,b)=>{using(var d=new FolderBrowserDialog()){d.Description="Escolha a pasta que contém os GGUFs; somente nomes do catálogo serão consultados.";if(d.ShowDialog()==DialogResult.OK){sourceFolder=d.SelectedPath;sourceText.Text="Pasta selecionada";Draw();}}};
             all.Text="Todos";all.Location=new Point(200,168);all.Width=100;all.Click+=(a,b)=>{bool mark=models.CheckedItems.Count<entries.Length;for(int i=0;i<entries.Length;i++)models.SetItemChecked(i,mark||IsPresent(entries[i]));UpdateTotal();};
@@ -178,7 +226,7 @@ namespace FiveDaysCommunitySetup {
             open.Text="Abrir FiveDays";open.Location=new Point(232,550);open.Size=new Size(174,36);open.Enabled=false;open.Click+=(a,b)=>{if(appPath!=null&&File.Exists(appPath))Process.Start(new ProcessStartInfo(appPath){WorkingDirectory=Path.GetDirectoryName(appPath),UseShellExecute=true});};
             foreach(var btn in new[]{browse,locate,all,install,open}){btn.BackColor=Color.FromArgb(36,70,80);btn.ForeColor=Color.White;btn.FlatStyle=FlatStyle.Flat;}
             Controls.AddRange(new Control[]{title,desc,folder,browse,locate,all,sourceText,models,total,opt,progress,state,install,open});
-            worker.WorkerReportsProgress=true;worker.DoWork+=(a,b)=>{var r=(InstallRequest)b.Argument;b.Result=Program.Install(r.root,r.source,r.ids,r.contribute,(n,msg)=>worker.ReportProgress(n,msg));};
+            worker.WorkerReportsProgress=true;worker.DoWork+=(a,b)=>{var r=(InstallRequest)b.Argument;b.Result=r.upgradeOnly?Program.Upgrade(r.root,(n,msg)=>worker.ReportProgress(n,msg)):Program.Install(r.root,r.source,r.ids,r.contribute,(n,msg)=>worker.ReportProgress(n,msg));};
             worker.ProgressChanged+=(a,b)=>{progress.Value=Math.Max(0,Math.Min(100,b.ProgressPercentage));state.Text=(string)b.UserState;};
             worker.RunWorkerCompleted+=(a,b)=>{folder.Enabled=browse.Enabled=locate.Enabled=all.Enabled=models.Enabled=install.Enabled=opt.Enabled=true;if(b.Error!=null){state.Text="Falha: "+b.Error.Message;return;}appPath=(string)b.Result;progress.Value=100;state.Text="Pronto. Abra o FiveDays e escolha um modelo.";open.Enabled=true;};
             FormClosing+=(a,b)=>{if(worker.IsBusy){b.Cancel=true;MessageBox.Show("Aguarde a conclusão do download ou instalação.","FiveDays");}};
@@ -193,10 +241,11 @@ namespace FiveDaysCommunitySetup {
                 bool present=IsPresent(m),found=IsFound(m);string label=m.name+" · "+(m.bytes/1e9).ToString("F2")+" GB · "+(present?"já localizado":found?"encontrado na pasta":m.note);
                 models.Items.Add(label,present||found||m.id=="qwen15"||old.Contains(m.id));
             }
-            updating=false;UpdateTotal();
+            updating=false;upgradeTarget=Program.CanUpgrade(folder.Text);install.Text=upgradeTarget?"Atualizar aplicativo":"Autorizar e instalar";UpdateTotal();
         }
         void UpdateTotal(){
             if(updating||models.Items.Count!=entries.Length)return;
+            if(upgradeTarget){total.Text="Atualizacao do aplicativo: sem baixar modelos ou runtime.";return;}
             long bytes=0,copy=0,selected=0;
             for(int i=0;i<entries.Length;i++)if(models.GetItemChecked(i)){var m=entries[i];selected+=m.bytes;if(!IsPresent(m)){if(IsFound(m))copy+=m.bytes;else bytes+=m.bytes;}}
             total.Text=String.Format("Download: {0:F2} GB  |  Cópia local: {1:F2} GB  |  Seleção: {2:F2} GB",bytes/1e9,copy/1e9,selected/1e9);
@@ -204,6 +253,11 @@ namespace FiveDaysCommunitySetup {
         void BeginInstall(){
             if(worker.IsBusy)return;
             if(String.IsNullOrWhiteSpace(folder.Text)){state.Text="Selecione uma pasta.";return;}
+            if(Program.CanUpgrade(folder.Text)){
+                if(MessageBox.Show("Feche o FiveDays antes de continuar. Atualizar somente o aplicativo, preservando o EXE anterior, modelos e dados locais?","Confirmar atualizacao",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
+                open.Enabled=false;folder.Enabled=browse.Enabled=locate.Enabled=all.Enabled=models.Enabled=install.Enabled=opt.Enabled=false;
+                worker.RunWorkerAsync(new InstallRequest{root=folder.Text.Trim(),upgradeOnly=true});return;
+            }
             var ids=Enumerable.Range(0,entries.Length).Where(i=>models.GetItemChecked(i)).Select(i=>entries[i].id).ToArray();
             if(ids.Length==0){state.Text="Selecione pelo menos um modelo.";return;}
             if(MessageBox.Show(total.Text+"\r\nInstalar a seleção e o runtime oficial se necessário? Nenhum programa será executado automaticamente.","Confirmar instalação",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;

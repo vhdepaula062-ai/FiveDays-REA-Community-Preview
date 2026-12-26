@@ -12,3 +12,8 @@ installer/payload-v02-final.zip
 docs/*.png
 installer/payload-v021.zip
 installer/payload-v022.zip
+
+installer/payload-v023.zip
+build/
+test-fixtures/
+*.bak
