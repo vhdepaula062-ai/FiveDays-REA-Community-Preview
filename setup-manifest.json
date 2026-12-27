@@ -1,9 +1,9 @@
 {
-  "app_version": "0.2.5",
+  "app_version": "0.2.6",
   "setup_revision": "r1",
   "setup_sha256": "d2df5215d6b26147b2969459fd051455115d233df299f6f1f5bbf2884ccc0504",
   "setup_size_bytes": 22780416,
-  "app_sha256": "83d3e5fc72e7c8b8b4497f61896709e34c188a47ed0d06e15c347b4192c226d1",
+  "app_sha256": "f17fe9d79f0acbe3ae748934c66e10f1c14613fbc358680d0444e04240e1f4a4",
   "download": "https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe",
-  "notes": "R39 P0Day: atualização do aplicativo Community Preview (setup 0.2.4-r1 mantido para instalação limpa)."
+  "notes": "R39 P0Day 0.2.6: atualiza??o do aplicativo Community Preview (setup 0.2.4-r1 mantido para instala??o limpa)."
 }
