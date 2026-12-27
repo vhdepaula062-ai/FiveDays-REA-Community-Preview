@@ -1,0 +1,14 @@
+# FiveDays REA - configuracao do Gitleaks.
+# Usa as regras padrao embutidas do Gitleaks (licenca MIT, projeto gitleaks/gitleaks)
+# e apenas adiciona uma allowlist para pastas geradas/dependencias, reduzindo ruido.
+title = "FiveDays REA - Gitleaks (regras padrao MIT + allowlist de pastas geradas)"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Pastas de dependencias, build, caches e controle de versao"
+regexTarget = "match"
+paths = [
+  '''(?i)(^|[\\/])(\.git|node_modules|venv|\.venv|env|\.tox|__pycache__|dist|build|\.next|\.nuxt|vendor|target|coverage|\.cache)([\\/]|$)''',
+]

@@ -1,6 +1,6 @@
 {
-  "version": "0.2.4",
-  "setup_sha256": "92cda5e4b197fbba43aa9df096dfa06c9d96fc6639d8068c110d64f28da161bd",
-  "app_sha256": "f3f280392bf1d57b5c2159381ddac1c70dc6e72e04cea2d130a8fd41edfae5f3",
-  "notes": "Atualizador interno com download do aplicativo e backup gerenciado; escolha persistente do destino dos modelos e embeddings; preserva dados e runtime."
+  "version": "0.2.5",
+  "setup_sha256": "d2df5215d6b26147b2969459fd051455115d233df299f6f1f5bbf2884ccc0504",
+  "app_sha256": "83d3e5fc72e7c8b8b4497f61896709e34c188a47ed0d06e15c347b4192c226d1",
+  "notes": "R39 P0Day: Engine Talking local real (cat?logo/RAM/carregar-descarregar), agentes OpenCode via CLI, sele??o livre de modelos locais/OpenCode no Pentest, corre??es de estabilidade da UI."
 }

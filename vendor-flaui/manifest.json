@@ -1,0 +1,42 @@
+[
+  {
+    "id": "flaui.core",
+    "version": "5.0.0",
+    "source": "https://api.nuget.org/v3-flatcontainer/flaui.core/5.0.0/flaui.core.5.0.0.nupkg",
+    "sha256": "191cc65ea82036b77f1872e6d4ebf743d3d120895bba2fa5248d126cd6f568a7",
+    "bytes": 484569,
+    "dlls": [
+      "FlaUI.Core.dll"
+    ]
+  },
+  {
+    "id": "flaui.uia3",
+    "version": "5.0.0",
+    "source": "https://api.nuget.org/v3-flatcontainer/flaui.uia3/5.0.0/flaui.uia3.5.0.0.nupkg",
+    "sha256": "d5d2e083539a04bf6c9053781dfd47332854a76faeb8e9c3c68cc82109f711f2",
+    "bytes": 156431,
+    "dlls": [
+      "FlaUI.UIA3.dll"
+    ]
+  },
+  {
+    "id": "interop.uiautomationclient",
+    "version": "10.19041.0",
+    "source": "https://api.nuget.org/v3-flatcontainer/interop.uiautomationclient/10.19041.0/interop.uiautomationclient.10.19041.0.nupkg",
+    "sha256": "0d2ed17db2cb13a262f0580ab992db87577651c25a9899053df4114b4d9ff3b1",
+    "bytes": 245385,
+    "dlls": [
+      "Interop.UIAutomationClient.dll"
+    ]
+  },
+  {
+    "id": "system.management",
+    "version": "8.0.0",
+    "source": "https://api.nuget.org/v3-flatcontainer/system.management/8.0.0/system.management.8.0.0.nupkg",
+    "sha256": "1f0a5f0dbfbeabbfefc51eaae7b986160979534bf1cbea1127aa2b14a3917cfd",
+    "bytes": 791455,
+    "dlls": [
+      "System.Management.dll"
+    ]
+  }
+]

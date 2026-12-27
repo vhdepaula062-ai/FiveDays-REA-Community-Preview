@@ -1,0 +1,45 @@
+/* Dedicated native-window chrome; no changes to workspace or engine UI. */
+.topbar.fd-rea-topbar {
+  min-height: 48px;
+  height: 48px;
+  padding: 0 0 0 14px;
+  gap: 12px;
+  justify-content: flex-start;
+  background: #101418;
+  border-bottom: 1px solid #242c34;
+  backdrop-filter: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fd-rea-topbar .brand { flex: 0 0 auto; gap: 9px; cursor: default; }
+.fd-rea-topbar .brand-mark {
+  width: 34px; height: 34px; flex: 0 0 34px;
+  border-radius: 6px;
+  background: transparent url("/static/fivedays-hydra.png") center/contain no-repeat;
+  box-shadow: none;
+}
+.fd-rea-topbar .brand-name {
+  font-size: 14px; font-weight: 700; letter-spacing: .18px; white-space: nowrap;
+  color: #f3f6f8;
+}
+.fd-rea-topbar .brand-name span { color:#8ecff3; font-size: 13px; font-weight: 600; letter-spacing: .5px; }
+.fd-window-drag { flex: 1 1 32px; align-self: stretch; min-width: 20px; cursor: default; }
+.fd-rea-topbar .health { flex: 0 1 auto; min-width: 0; }
+.fd-rea-topbar .health #health-text { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width: 26ch; }
+.fd-rea-topbar .fd-catalog-open { flex: 0 0 auto; margin: 0; }
+.fd-window-buttons { display: flex; flex: 0 0 auto; height: 100%; margin-left: 2px; }
+.fd-window-button {
+  width: 43px; height: 100%; padding:0; border:0; background: transparent;
+  color: #c6cfd8; display: inline-grid; place-items: center;
+  cursor: pointer; font: inherit; border-radius: 0;
+}
+.fd-window-button svg { width:14px; height:14px; stroke: currentColor; fill:none; stroke-width:1.4; pointer-events:none; }
+.fd-window-button:hover { background:#252d35; color:#fff; }
+.fd-window-button:active { background:#303a44; }
+.fd-window-button:focus-visible { outline:2px solid #8ecff3; outline-offset:-3px; }
+.fd-window-button.fd-close:hover { background:#b62d3c; color:#fff; }
+.fd-window-button.fd-close:active { background:#94202c; }
+.fd-window-button:disabled { opacity:.4; cursor: default; }
+.fd-window-buttons .fd-window-error { display:none; }
+.layout { min-height: calc(100vh - 48px); }
+

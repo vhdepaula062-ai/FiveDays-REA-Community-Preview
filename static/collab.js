@@ -1,0 +1,14 @@
+(() => {
+const el=id=>document.getElementById(id);let target=null,team=false,running=false;
+window.addEventListener('desktop-target',e=>target=e.detail);if(typeof state!=='undefined'&&state.currentId)target=state.currentId;
+async function req(url,body){const r=await fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw Error(j.error||r.statusText);return j;}
+function mode(value){team=value;el('collab-panel').classList.toggle('hidden',!team);el('team-chat').classList.toggle('hidden',team);el('mode-single').className='btn '+(team?'ghost':'primary');el('mode-team').className='btn '+(team?'primary':'ghost');}
+el('mode-single').addEventListener('click',()=>mode(false));el('mode-team').addEventListener('click',()=>mode(true));
+async function refresh(){try{
+const [m,j]=await Promise.all([req('/api/team/models'),req('/api/collab/progress')]);running=j.status==='running';const ready=m.models.filter(x=>x.state==='verified').length;el('collab-start').disabled=running||ready!==3;el('collab-cancel').disabled=!running;const keys={'ext-50e922945c3db0ff8bbfadc6':'collab-olmoe','qwen-coder-7b':'collab-qwen','ext-427991343a2dc954d8800734':'collab-deepseek','dolphin-3-8b':'collab-dolphin','deephat-v1-7b':'collab-deephat'};const roles=j.roles||[];for(const [id,element] of Object.entries(keys)){const role=roles.find(x=>x.model===id),stage=j.stages?.find(x=>x.model===id);el(element).textContent=stage?(stage.status==='unavailable'?'Indisponível nesta rodada':'Parecer recebido'):running&&j.model===id?j.phase:role?.experimental?(role.available?'Experimental · arquivo verificado':'Experimental · indisponível'):'Aguardando';}const specialists=roles.filter(x=>x.experimental&&x.available).length;el('collab-status').textContent=j.status==='idle'?ready+'/3 núcleo · '+specialists+'/2 especialistas com arquivo verificado':j.status+' · '+j.phase;
+if(j.report)el('collab-report').textContent=j.report;else if(j.stages?.length)el('collab-report').textContent=j.stages.map(s=>s.role+' / '+s.model+'\n'+s.answer).join('\n\n');if(running)mode(true);
+}catch(e){el('collab-status').textContent=e.message;}}
+el('collab-start').addEventListener('click',async()=>{if(!target||!el('desktop-owner').checked){el('collab-status').textContent='Confirme autoria e diagnostique o alvo primeiro.';return;}if(!confirm('Iniciar a equipe de cinco em rodízio (especialistas experimentais quando disponíveis)? O modelo atual poderá ser encerrado durante a troca. Nenhum código será executado.'))return;try{await req('/api/collab/'+encodeURIComponent(target)+'/start',{owner_confirmed:true});refresh();}catch(e){el('collab-status').textContent=e.message;}});
+el('collab-cancel').addEventListener('click',async()=>{await req('/api/collab/cancel',{});el('collab-status').textContent='Cancelamento solicitado após a etapa atual.';});
+refresh();setInterval(refresh,4000);
+})();

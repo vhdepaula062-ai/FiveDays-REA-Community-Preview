@@ -1,0 +1,47 @@
+/* Home: presentation layer only; existing Hydra asset and workflow preserved. */
+body.fd-polished.fd-home-active .main{
+  padding:0!important; overflow:hidden; position:relative;
+  background-image:none; background-color:#090e14;
+}
+body.fd-home-active .main > :not(#fd-home){display:none!important}
+#fd-home[hidden]{display:none!important}
+#fd-home{
+  position:relative; isolation:isolate; min-height:100%; height:100%; width:100%;
+  display:flex; align-items:flex-end; padding:clamp(22px,4vw,57px);
+  background:#090e14 url('/static/hydra-home-motion.svg') center/cover no-repeat;
+  overflow:hidden; box-sizing:border-box;
+}
+#fd-home::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,rgba(5,9,15,.96) 0%,rgba(5,9,15,.58) 19%,rgba(5,9,15,0) 46%);
+  pointer-events:none}
+.fd-home-intro{width:min(100%,680px); padding:0; position:relative; z-index:1}
+.fd-home-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 13px;
+  font:600 10px/1.2 var(--sans); letter-spacing:.22em;text-transform:uppercase;color:#9fdce6}
+.fd-home-eyebrow::before{content:"";width:26px;height:1px;background:#65dced}
+.fd-home-title{font:650 clamp(28px,4.0vw,56px)/1.02 var(--sans);letter-spacing:-.052em;color:#f3f6fa;
+  margin:0;text-shadow:0 2px 24px #050a11}
+.fd-home-title span{color:#7cddeb}
+.fd-home-subtitle{font:500 clamp(12px,1.45vw,16px)/1.35 var(--sans);letter-spacing:.13em;text-transform:uppercase;
+  margin:11px 0 0;color:#d6e2ea}
+.fd-home-message{font:400 13px/1.6 var(--sans);color:#a9b7c4;margin:12px 0 0;max-width:36ch}
+body.fd-home-active .fd-tabs .fd-nav-item.active:not(#fd-home-open){
+  background:transparent!important;border-color:transparent!important;color:#c1c9d5!important;box-shadow:none!important
+}
+body.fd-home-active .fd-tabs .fd-nav-item.active:not(#fd-home-open) .fd-nav-icon{color:#8b99ad}
+body.fd-home-active .fd-tabs #fd-home-open{color:#e4f9fe!important;background:#192b34!important;border-color:#285564!important}
+body.fd-home-active .fd-tabs #fd-home-open .fd-nav-icon{color:#60d9ed}
+@media(max-width:800px){#fd-home{padding:23px;background-position:center 42%}.fd-home-title{font-size:clamp(24px,5.2vw,40px)}.fd-home-message{font-size:12px}}
+@media(max-height:460px){#fd-home{padding:18px}.fd-home-eyebrow{margin-bottom:6px}.fd-home-title{font-size:28px}.fd-home-subtitle{margin-top:6px;font-size:11px}.fd-home-message{display:none}}
+@media(prefers-reduced-motion:reduce){#fd-home{background-image:url('/static/hydra-home-still.svg')}}
+
+/* Home-only community shortcut; does not affect other tabs. */
+#fd-home .fd-home-discord{position:absolute;top:18px;right:18px;z-index:3;
+  display:grid;place-items:center;width:42px;height:42px;padding:0;
+  border:1px solid rgba(255,255,255,.18);border-radius:12px;
+  background:rgba(88,101,242,.88);color:#fff;text-decoration:none;
+  box-shadow:0 4px 16px rgba(0,0,0,.22);transition:background .16s,border-color .16s}
+#fd-home .fd-home-discord svg{width:23px;height:23px;display:block}
+#fd-home .fd-home-discord:hover{background:#5865f2;border-color:#a3acff}
+#fd-home .fd-home-discord:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:800px){#fd-home .fd-home-discord{top:12px;right:12px;width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){#fd-home .fd-home-discord{transition:none}}
