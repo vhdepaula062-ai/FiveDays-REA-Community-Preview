@@ -5,7 +5,7 @@ Pr?via Community atualizada com a base R39 P0Day: Engine Talking local real, cor
 ## Baixar
 
 - **EXE (aplicativo):** `FiveDays Community Preview.exe` nesta pasta/tag.
-- **Setup anterior (0.2.4-r1, ainda v?lido para instala??o limpa):** [FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe)
+- **Setup (instala??o limpa, 0.2.4-r1):** [FiveDays Community Setup.exe](https://github.com/vhdepaula062-ai/FiveDays-REA-Community-Preview/raw/refs/heads/main/FiveDays%20Community%20Setup.exe)
 
 ## Atualiza??o para quem j? est? no 0.2.4
 
@@ -21,7 +21,7 @@ Manifesto de atualiza??o: `update-manifest.json` (main). O instalador 0.2.4-r1 c
 - **Engine Talking:** cat?logo local real (GGUFs em `local-models`), sele??o chat x embedding, carregar/descarregar/atualizar, RAM total/usada/dispon?vel/prioridade.
 - **Agentes:** integra??o OpenCode CLI detectada localmente (quando OpenCode estiver instalado). Sem execu??o autom?tica.
 - **Pentest:** sele??o livre de modelos dispon?veis (locais detectados + OpenCode detectado) para planejamento/valida??o; automa??o de pentest continua desativada por padr?o.
-- **Corre??es:** CSP/local fetch da UI, bloqueio falso ?seletor BYET?, thinking n?o bloqueante quando o modelo n?o declara n?veis.
+- **Corre??es:** CSP/local fetch da UI, bloqueio falso "seletor BYET", thinking n?o bloqueante quando o modelo n?o declara n?veis.
 
 ## Modelos locais
 

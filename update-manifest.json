@@ -2,5 +2,5 @@
   "version": "0.2.5",
   "setup_sha256": "d2df5215d6b26147b2969459fd051455115d233df299f6f1f5bbf2884ccc0504",
   "app_sha256": "83d3e5fc72e7c8b8b4497f61896709e34c188a47ed0d06e15c347b4192c226d1",
-  "notes": "R39 P0Day: Engine Talking local real (cat?logo/RAM/carregar-descarregar), agentes OpenCode via CLI, sele??o livre de modelos locais/OpenCode no Pentest, corre??es de estabilidade da UI."
+  "notes": "R39 P0Day: Engine Talking local real (cat?logo/RAM/carregar/descarregar), agentes OpenCode via CLI, sele??o livre de modelos locais/OpenCode no Pentest, corre??es de estabilidade da UI."
 }
