@@ -1,0 +1,27 @@
+/* R35: connected participants, scoped inside Engine Talking. */
+.fd-chat-workspace.fd-bridge-active>.fd-chat-conversation{display:none!important}
+.fd-chat-workspace.fd-bridge-active>.fd-chat-controls{display:none!important}
+#fd-bridge-panel[hidden]{display:none!important}
+#fd-bridge-panel{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid #283743;border-radius:10px;background:#10161dcc}
+.fd-bridge-head{display:flex;align-items:center;gap:8px}
+.fd-bridge-head strong{margin-right:auto;color:#dce8f1;font-size:13px}
+.fd-bridge-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:190px;overflow:auto}
+.fd-bridge-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fd-bridge-label{font-size:10px;letter-spacing:.06em;color:#8da4b6;margin:2px 0}
+.fd-bridge-option{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:6px;background:#161e27;border:1px solid #2b3743;cursor:pointer}
+.fd-bridge-option:has(input:checked){border-color:#3b899b;background:#1d303a}
+.fd-bridge-option span{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.fd-bridge-option small{font-size:9px;color:#8293a1;margin-left:auto;white-space:nowrap}
+.fd-bridge-option input,.fd-bridge-review input{accent-color:#67e3f4}
+.fd-bridge-review{font-size:12px;color:#afc1ce;display:flex;gap:7px;align-items:center}
+.fd-bridge-history{flex:1;min-height:170px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:5px}
+.fd-bridge-history .team-bubble{max-width:min(90%,900px);padding:12px;border-radius:10px}
+.fd-bridge-history pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.fd-bridge-history .user{align-self:flex-end;background:#203442}
+.fd-bridge-history .assistant{align-self:flex-start;background:#141e27}
+.fd-bridge-empty{margin:auto;text-align:center}
+.fd-bridge-compose{display:flex;align-items:flex-end;gap:8px}
+.fd-bridge-compose textarea{flex:1;min-width:0;resize:vertical;max-height:110px;background:#0c131a;border:1px solid #35444f;border-radius:8px;padding:9px;color:#e4eef6;font:inherit}
+.fd-bridge-status{margin:0;min-height:17px}
+@media(max-width:950px){.fd-bridge-picks{grid-template-columns:1fr}}
+.fd-chat-workspace.fd-bridge-active .fd-chat-toolbar #team-clear,.fd-chat-workspace.fd-bridge-active .fd-chat-toolbar #team-save-report,.fd-chat-workspace.fd-bridge-active .fd-chat-toolbar #fd-chat-message{display:none!important}

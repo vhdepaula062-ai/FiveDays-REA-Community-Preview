@@ -1,0 +1,305 @@
+# FiveDays REA - regras originais de SAST para Semgrep CE.
+# Licenca: MIT (autor: projeto FiveDays REA). Nao usa regras do Semgrep Registry.
+# Cada regra declara categoria e mapeamento ASVS 5.0.0 em metadata.
+rules:
+  # ---------------- Python ----------------
+  - id: fivedays-python-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: "eval()/exec() executam codigo dinamico. Evite avaliar dados nao confiaveis (ASVS V1.3.2)."
+    metadata:
+      category: code-execution
+      asvs: ["V1.3.2"]
+      cwe: ["CWE-95"]
+      license: MIT
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: fivedays-python-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "subprocess com shell=True interpreta a string por um shell; risque injecao de comando (ASVS V1.2.5). Use lista de argumentos e shell=False."
+    metadata:
+      category: injection
+      asvs: ["V1.2.5"]
+      cwe: ["CWE-78"]
+      license: MIT
+    pattern: subprocess.$F(..., shell=True, ...)
+
+  - id: fivedays-python-os-system
+    languages: [python]
+    severity: ERROR
+    message: "os.system()/os.popen() passam a string por um shell; risco de injecao de comando (ASVS V1.2.5). Prefira subprocess com lista de argumentos."
+    metadata:
+      category: injection
+      asvs: ["V1.2.5"]
+      cwe: ["CWE-78"]
+      license: MIT
+    pattern-either:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+
+  - id: fivedays-python-sql-dynamic
+    languages: [python]
+    severity: ERROR
+    message: "Consulta SQL montada dinamicamente com f-string/%/format/concatenacao; use consultas parametrizadas (ASVS V1.2.4)."
+    metadata:
+      category: injection
+      asvs: ["V1.2.4"]
+      cwe: ["CWE-89"]
+      license: MIT
+    patterns:
+      - pattern-either:
+          - pattern: $CUR.execute(f"...")
+          - pattern: $CUR.executemany(f"...")
+          - pattern: $CUR.execute("..." % ...)
+          - pattern: $CUR.executemany("..." % ...)
+          - pattern: $CUR.execute("...".format(...))
+          - pattern: $CUR.executemany("...".format(...))
+          - pattern: $CUR.execute("..." + $X)
+          - pattern: $CUR.executemany("..." + $X)
+          - pattern: $CUR.raw("..." % ...)
+          - pattern: $CUR.raw("...".format(...))
+          - pattern: $CUR.raw(f"...")
+
+  - id: fivedays-python-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: "Desserializacao insegura (pickle/dill/marshal) de dados pode executar codigo arbitrario (ASVS V1.5.2)."
+    metadata:
+      category: deserialization
+      asvs: ["V1.5.2"]
+      cwe: ["CWE-502"]
+      license: MIT
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: dill.loads(...)
+      - pattern: dill.load(...)
+      - pattern: marshal.loads(...)
+
+  - id: fivedays-python-yaml-unsafe-load
+    languages: [python]
+    severity: WARNING
+    message: "yaml.load() sem SafeLoader pode construir objetos arbitrarios (ASVS V1.5.2). Use yaml.safe_load()."
+    metadata:
+      category: deserialization
+      asvs: ["V1.5.2"]
+      cwe: ["CWE-502"]
+      license: MIT
+    patterns:
+      - pattern-either:
+          - pattern: yaml.load(...)
+          - pattern: yaml.unsafe_load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.BaseLoader, ...)
+
+  - id: fivedays-python-weak-hash
+    languages: [python]
+    severity: WARNING
+    message: "Hash criptograficamente fraco (MD5/SHA1) em contexto de seguranca; use SHA-256 ou superior (ASVS V11.4.1)."
+    metadata:
+      category: crypto
+      asvs: ["V11.4.1"]
+      cwe: ["CWE-328", "CWE-327"]
+      license: MIT
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+      - pattern: hashlib.new("md5", ...)
+      - pattern: hashlib.new("sha1", ...)
+
+  - id: fivedays-python-tls-verify-false
+    languages: [python]
+    severity: ERROR
+    message: "Validacao de certificado TLS desativada (verify=False); o cliente nao valida o servidor (ASVS V12.3.2)."
+    metadata:
+      category: tls
+      asvs: ["V12.3.2", "V12.2.1"]
+      cwe: ["CWE-295"]
+      license: MIT
+    pattern: requests.$M(..., verify=False, ...)
+
+  - id: fivedays-python-secret-literal
+    languages: [python]
+    severity: WARNING
+    message: "Possivel segredo literal no codigo-fonte; mova para um cofre/variavel de ambiente (ASVS V13.3.1)."
+    metadata:
+      category: secrets
+      asvs: ["V13.3.1"]
+      cwe: ["CWE-798"]
+      license: MIT
+    pattern-regex: '(?i)\b(password|passwd|pwd|secret|api_key|apikey|access_token|auth_token|client_secret|private_key|db_password)\s*=\s*["''][^"''\s]{8,}["'']'
+    paths:
+      exclude:
+        - "**/test_*.py"
+        - "**/*_test.py"
+        - "**/tests/**"
+
+  - id: fivedays-python-debug-true
+    languages: [python]
+    severity: WARNING
+    message: "Modo de depuracao habilitado em codigo de aplicacao; em producao exponho detalhes internos (ASVS V13.4.2)."
+    metadata:
+      category: debug
+      asvs: ["V13.4.2"]
+      cwe: ["CWE-489"]
+      license: MIT
+    pattern-regex: '\b(DEBUG|FLASK_DEBUG|APP_DEBUG)\s*=\s*True\b'
+
+  - id: fivedays-python-dynamic-template
+    languages: [python]
+    severity: WARNING
+    message: "Template renderizado a partir de string; confirme que dados nao confiaveis nao entram no template (ASVS V1.3.7)."
+    metadata:
+      category: template-injection
+      asvs: ["V1.3.7"]
+      cwe: ["CWE-1336"]
+      license: MIT
+    pattern-either:
+      - pattern: render_template_string(...)
+      - pattern: flask.render_template_string(...)
+      - pattern: jinja2.Template(...)
+      - pattern: Template(...)
+
+  - id: fivedays-python-open-request-path
+    languages: [python]
+    severity: WARNING
+    message: "Abertura de arquivo com caminho derivado de entrada de requisicao/filename; valide contra path traversal (ASVS V5.3.2)."
+    metadata:
+      category: path-traversal
+      asvs: ["V5.3.2"]
+      cwe: ["CWE-22"]
+      license: MIT
+    patterns:
+      - pattern-either:
+          - pattern: open($PATH, ...)
+          - pattern: io.open($PATH, ...)
+          - pattern: pathlib.Path($PATH)
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: '(?i)(request\.|user_?input|filename|params\[|args\.get)'
+
+  # ---------------- JavaScript / TypeScript ----------------
+  - id: fivedays-js-eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "eval()/new Function() executam codigo dinâmico; evite avaliar dados nao confiaveis (ASVS V1.3.2)."
+    metadata:
+      category: code-execution
+      asvs: ["V1.3.2"]
+      cwe: ["CWE-95"]
+      license: MIT
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: setTimeout("...", ...)
+      - pattern: setInterval("...", ...)
+
+  - id: fivedays-js-child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "exec/execSync de child_process passam a string por um shell; risco de injecao de comando (ASVS V1.2.5). Prefira execFile/spawn com lista de argumentos."
+    metadata:
+      category: injection
+      asvs: ["V1.2.5"]
+      cwe: ["CWE-78"]
+      license: MIT
+    pattern-either:
+      - pattern: child_process.exec(...)
+      - pattern: child_process.execSync(...)
+      - pattern: $CP.exec(...)
+      - pattern: $CP.execSync(...)
+    paths:
+      exclude:
+        - "**/node_modules/**"
+
+  - id: fivedays-js-innerhtml
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "Atribuicao dinamica em innerHTML/outerHTML pode introduzir XSS; use textContent ou sanitize o HTML (ASVS V3.2.2, V1.2.1)."
+    metadata:
+      category: xss
+      asvs: ["V3.2.2", "V1.2.1", "V1.2.3"]
+      cwe: ["CWE-79"]
+      license: MIT
+    pattern-regex: '\.(innerHTML|outerHTML)\s*=\s*(?!["''`])'
+    paths:
+      exclude:
+        - "**/node_modules/**"
+
+  - id: fivedays-js-document-write
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "document.write() com conteudo dinamico pode introduzir XSS (ASVS V3.2.2)."
+    metadata:
+      category: xss
+      asvs: ["V3.2.2", "V1.2.1"]
+      cwe: ["CWE-79"]
+      license: MIT
+    pattern-either:
+      - pattern: document.write(...)
+      - pattern: document.writeln(...)
+
+  - id: fivedays-js-dangerous-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "dangerouslySetInnerHTML injeta HTML sem sanitizacao; sanitize ou use renderizacao segura (ASVS V3.2.2)."
+    metadata:
+      category: xss
+      asvs: ["V3.2.2"]
+      cwe: ["CWE-79"]
+      license: MIT
+    pattern-regex: 'dangerouslySetInnerHTML'
+    paths:
+      exclude:
+        - "**/node_modules/**"
+
+  - id: fivedays-js-weak-hash
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "Hash criptograficamente fraco (MD5/SHA1/MD4) em contexto de seguranca; use SHA-256 ou superior (ASVS V11.4.1)."
+    metadata:
+      category: crypto
+      asvs: ["V11.4.1"]
+      cwe: ["CWE-328", "CWE-327"]
+      license: MIT
+    pattern-either:
+      - pattern: crypto.createHash("md5")
+      - pattern: crypto.createHash("sha1")
+      - pattern: crypto.createHash("md4")
+      - pattern: createHash("md5")
+      - pattern: createHash("sha1")
+      - pattern: createHash("md4")
+
+  - id: fivedays-js-tls-disabled
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: "Validacao de certificado TLS desativada (rejectUnauthorized: false) (ASVS V12.3.2)."
+    metadata:
+      category: tls
+      asvs: ["V12.3.2", "V12.2.1"]
+      cwe: ["CWE-295"]
+      license: MIT
+    pattern-regex: 'rejectUnauthorized\s*:\s*false'
+    paths:
+      exclude:
+        - "**/node_modules/**"
+
+  - id: fivedays-js-secret-literal
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: "Possivel segredo literal no codigo-fonte; mova para cofre/variavel de ambiente (ASVS V13.3.1)."
+    metadata:
+      category: secrets
+      asvs: ["V13.3.1"]
+      cwe: ["CWE-798"]
+      license: MIT
+    pattern-regex: '(?i)\b(password|passwd|pwd|secret|api_?key|access_?token|auth_?token|client_?secret|private_?key)\s*[:=]\s*["''`][^"''`\s]{8,}["''`]'
+    paths:
+      exclude:
+        - "**/node_modules/**"
+        - "**/dist/**"
+        - "**/build/**"

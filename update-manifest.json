@@ -1,6 +1,0 @@
-{
-  "version": "0.2.4",
-  "setup_sha256": "92cda5e4b197fbba43aa9df096dfa06c9d96fc6639d8068c110d64f28da161bd",
-  "app_sha256": "f3f280392bf1d57b5c2159381ddac1c70dc6e72e04cea2d130a8fd41edfae5f3",
-  "notes": "Atualizador interno com download do aplicativo e backup gerenciado; escolha persistente do destino dos modelos e embeddings; preserva dados e runtime."
-}

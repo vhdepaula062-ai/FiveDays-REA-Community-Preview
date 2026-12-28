@@ -1,22 +1,36 @@
-local-models/
-local-data/
-build/
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+
+# Build / packaging
+build/
+dist/
+*.spec.bak
+build-r*.log
+
+# Local runtime / models / user data (never publish)
+local-models/
+data/
+local-data/
+connected-chat-workspaces/
+runtime-staging-*/
+.fivedays-update/
+
+# Logs / temp
+*.log
 *.part
 *.download
-runtime-staging-*/
-installer/payload.zip
-installer/payload-v02.zip
-installer/payload-v02-final.zip
-docs/*.png
-installer/payload-v021.zip
-installer/payload-v022.zip
-
-installer/payload-v023.zip
-build/
-test-fixtures/
 *.bak
+*.bak-*
 
-installer/payload-v024.zip
-.fivedays-update/
+# Tool runtimes (reproducible via vendor/tooling, too large)
+tools-runtime/
+vendor-python/
+vendor-flaui/
+
+# Local artifacts
+*.png
+!static/**/*.png
+!static/**/*.svg
+!static/**/*.ico

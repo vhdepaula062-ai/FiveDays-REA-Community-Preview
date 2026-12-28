@@ -1,0 +1,47 @@
+[
+  {
+    "id": "qwen3-embedding-06b",
+    "label": "Qwen3 Embedding 0.6B Q8",
+    "role": "Memória semântica (embeddings; não chat)",
+    "file": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+    "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-Q8_0.gguf",
+    "size": 639150592,
+    "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+    "license": "Apache-2.0",
+    "ram": 4,
+    "provider": "huggingface",
+    "runtime": "llama.cpp-embeddings",
+    "source": "Qwen/Qwen3-Embedding-0.6B-GGUF",
+    "certified": false
+  },
+  {
+    "id": "granite-4-micro",
+    "label": "IBM Granite 4.0 H-Micro Q4",
+    "role": "Triagem, documentação e revisão",
+    "file": "granite-4.0-h-micro-Q4_K_M.gguf",
+    "url": "https://huggingface.co/ibm-granite/granite-4.0-h-micro-GGUF/resolve/4a3531463f3d8d2294ee6f629e2f691f15f8f5c3/granite-4.0-h-micro-Q4_K_M.gguf",
+    "size": 1942564512,
+    "sha256": "bcc78b9b25450101d1ad90d4b9a264e1bac892f534dfb76066f4eec792fdf023",
+    "license": "Apache-2.0",
+    "ram": 4.4,
+    "provider": "huggingface",
+    "runtime": "llama.cpp",
+    "source": "ibm-granite/granite-4.0-h-micro-GGUF",
+    "certified": false
+  },
+  {
+    "id": "qwen35-4b-text",
+    "label": "Qwen3.5 4B Q4 — texto",
+    "role": "Análise e código; visão exige adaptador separado",
+    "file": "Qwen3.5-4B-Q4_K_M.gguf",
+    "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
+    "size": 2740937888,
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "license": "Apache-2.0",
+    "ram": 5.4,
+    "provider": "huggingface",
+    "runtime": "llama.cpp",
+    "source": "unsloth/Qwen3.5-4B-GGUF",
+    "certified": false
+  }
+]

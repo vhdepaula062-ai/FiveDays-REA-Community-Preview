@@ -1,0 +1,136 @@
+/* FiveDays REA visual system: restrained graphite, cyan accent, accessible navigation. */
+body.fd-polished {
+ --bg:#0a0c10;--bg-soft:#101318;--panel:#11161c;--panel-2:#171d25;--line:#29313c;--line-soft:#20262f;
+ --text:#f1f5f9;--muted:#a4afbd;--dim:#788392;--accent:#67e3f4;--accent-strong:#32c9e0;
+ --accent-deep:#2298ac;--radius:9px;background:#0a0c10;
+ font-size:13px;
+}
+.fd-polished .fd-rea-topbar{height:54px;min-height:54px;background:#101318;border-bottom:1px solid #252d37;padding-left:14px;gap:12px}
+.fd-polished .fd-rea-topbar .brand-mark{width:36px;height:36px;flex-basis:36px;background-size:contain}
+.fd-polished .fd-rea-topbar .brand-name{font-size:16px;letter-spacing:.015em}
+.fd-polished .brand-name span{color:#6ad9eb!important;font-size:13px}
+.fd-polished .fd-rea-topbar .health{padding:5px 8px;border:1px solid #29313c;border-radius:6px;background:#151b23;font-size:11px}
+.fd-polished .fd-window-buttons{margin-left:4px}
+.fd-polished .fd-window-button{width:40px}
+.fd-polished .layout{grid-template-columns:236px minmax(0,1fr);height:calc(100vh - 54px);min-height:0;overflow:hidden}
+.fd-polished .sidebar{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:#101318;border-right:1px solid #252d37;padding:14px 10px}
+.fd-sidebar-section{display:grid;gap:4px}
+.fd-sidebar-label,.fd-polished .sidebar-head h2{font-size:10px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:#8994a3;margin:0;padding:0 8px 4px}
+.fd-polished .fd-tabs{display:grid;gap:3px;overflow:visible;padding:0;margin:0;border:none;background:transparent;border-radius:0}
+.fd-polished .fd-nav-item{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;padding:8px 10px;min-height:34px;min-width:0;line-height:1.2;text-align:left;white-space:normal;font:500 12.5px var(--sans);background:transparent;border:1px solid transparent;border-radius:7px;color:#c1c9d5}
+.fd-polished .fd-nav-item:hover{color:#fff;background:#1c242f;border-color:#293540;transform:none}
+.fd-polished .fd-nav-item:focus-visible{outline:2px solid #67e3f4;outline-offset:1px}
+.fd-polished .fd-nav-icon{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;color:#8b99ad}
+.fd-polished .fd-nav-item.active{color:#e4f9fe;background:#192b34;border-color:#285564;box-shadow:none}
+.fd-polished .fd-nav-item.active .fd-nav-icon{color:#60d9ed}
+body.fd-polished.fd-creation-active .fd-tabs .fd-tab.active:not([aria-controls="fd-creation"]){background:transparent;border-color:transparent;color:#c1c9d5}
+body.fd-polished.fd-creation-active .fd-tabs .fd-tab[aria-controls="fd-creation"]{color:#e4f9fe;background:#192b34;border-color:#285564}
+.fd-polished .fd-redundant-shortcut{display:none!important}
+.fd-polished .fd-tools{border-top:1px solid #252d37;padding-top:12px}
+.fd-polished .fd-projects-heading{border-top:1px solid #252d37;padding:12px 6px 0;margin-top:3px}
+.fd-polished .fd-projects-heading h2{padding:0}
+.fd-polished .fd-target-list-wrap{max-height:34vh;overflow:auto;min-height:0}
+.fd-polished .target-list{gap:5px}
+.fd-polished .target-item{padding:9px 10px;background:#141920;border-color:#232c37;border-radius:8px}
+.fd-polished .target-item.active{border-color:#3b6674;background:#182631}
+.fd-polished .target-item .name{font-size:12.5px;overflow-wrap:anywhere}
+.fd-polished .target-item .url{font-size:10.5px}
+.fd-polished .fd-clear-projects{margin-top:auto;text-align:left;padding-left:10px;color:#a5aebc}
+.fd-polished .main{padding:24px 28px 44px;max-width:none;min-width:0;overflow-y:auto}
+.fd-main-polished>.workspace,.fd-main-polished>.hero,.fd-main-polished>#fd-creation{max-width:1120px;margin:0 auto}
+.fd-polished .workspace-head{align-items:flex-start;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #242d37}
+.fd-polished .workspace-head h1{font-size:23px;font-weight:600;letter-spacing:-.025em;line-height:1.3}
+.fd-polished .ws-sub{display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:100%}
+.fd-polished .workspace-head a{display:inline-block;max-width:min(64vw,660px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#98b7c6;font-size:11px}
+.fd-polished .fd-header-actions{flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.fd-polished .fd-compact-clear{font-size:11px;color:#8994a3}
+.fd-polished .panel,.fd-polished .team-panel,.fd-polished .fd-create-card{border:1px solid #29323d;background:#11161d;box-shadow:none;border-radius:10px}
+.fd-polished .fd-page{gap:14px}
+.fd-polished .desktop-panel,.fd-polished .team-panel,.fd-polished .fd-card{padding:17px 18px}
+.fd-polished .panel-head{gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.fd-polished .panel-head h3,.fd-polished .fd-card h3{font-size:14px;font-weight:650;letter-spacing:.015em;color:#e4edf5}
+.fd-polished .fd-note,.fd-polished .desktop-muted,.fd-polished .team-sub{line-height:1.5;color:#a1afbf;font-size:12px}
+.fd-polished .desktop-modes{gap:8px}
+.fd-polished .desktop-modes label{background:#171d25;border:1px solid #29323d;min-height:64px;border-radius:8px;padding:11px 10px}
+.fd-polished .desktop-modes label:has(input:checked){background:#1b2b33;border-color:#3a7785}
+.fd-polished .desktop-modes small{color:#a4afbd}
+.fd-polished .desktop-consent{align-items:flex-start;gap:8px;background:#151d26;padding:10px 12px;border:1px solid #263546;border-radius:7px;line-height:1.4}
+.fd-polished .btn{border-radius:7px;border-color:#303a46;background:#1b222c;color:#dce5ee;padding:8px 12px;font-size:12px;font-weight:500;box-shadow:none}
+.fd-polished .btn.primary{background:#66ddef;color:#06171b;font-weight:650;border:1px solid #66ddef}
+.fd-polished .btn.primary:hover{background:#90ebf6}
+.fd-polished .btn.ghost{background:#151b23;color:#b7c4d1}
+.fd-polished .btn.ghost:hover{border-color:#3b5964;color:#f3f8fb}
+.fd-polished .btn:disabled{opacity:.48;cursor:not-allowed}
+.fd-polished .btn:focus-visible,.fd-polished input:focus-visible,.fd-polished textarea:focus-visible,.fd-polished select:focus-visible{outline:2px solid #67e3f4;outline-offset:2px}
+.fd-polished .fd-action-row{gap:10px;margin:12px 0}
+.fd-polished .desktop-summary,.fd-polished .console,.fd-polished .preview,.fd-polished .fd-create-code{background:#0d1218;border:1px solid #252d37;border-radius:7px;line-height:1.55;padding:12px;color:#c4d1de}
+.fd-polished .team-model-grid{gap:8px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.fd-polished .team-model{background:#161e27;border-color:#2d3947;padding:12px;gap:6px}
+.fd-polished .team-model.selected{background:#192b34;border-color:#4b8c9d}
+.fd-polished .team-chat{background:#151b23;border-color:#293747}
+.fd-polished .team-panel h3{font-size:14px;letter-spacing:.025em;color:#e0eaf4}
+.fd-polished .team-model .btn{width:100%;justify-content:center}
+.fd-polished .team-model progress{accent-color:#66ddef}
+.fd-polished .fd-catalog-dialog{background:#11161d;border-color:#34414e;max-height:85vh;border-radius:12px;box-shadow:0 16px 55px #000a;padding:18px}
+.fd-polished .fd-catalog-dialog .fd-catalog-card{background:#171e27;border-color:#2f3b48;padding:12px}
+.fd-polished .fd-catalog-dialog .fd-catalog-grid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr))}
+.fd-polished .fd-create-grid{gap:14px}
+.fd-polished .fd-create-card{padding:17px}
+.fd-polished .fd-create-head h1{font-size:23px}
+.fd-polished .fd-external-dialog,.fd-polished dialog{background:#11161d;border-color:#34414e;color:#e4edf5}
+.fd-polished .fd-validation-footer{border-color:#29323d}
+.fd-polished .desktop-row{gap:7px}
+.fd-polished .grid-2{gap:12px}
+@media(max-width:1120px){.fd-polished .layout{grid-template-columns:210px minmax(0,1fr)}.fd-polished .main{padding:20px}.fd-polished .desktop-modes{grid-template-columns:1fr}.fd-polished .fd-create-grid{grid-template-columns:1fr}.fd-polished .workspace-head{flex-wrap:wrap}.fd-polished .team-model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.fd-polished .layout{grid-template-columns:190px minmax(0,1fr)}.fd-polished .main{padding:14px}.fd-polished .team-model-grid{grid-template-columns:1fr}.fd-polished .desktop-row{grid-template-columns:1fr}.fd-polished .health #health-text{max-width:16ch}}
+@media(prefers-reduced-motion:reduce){.fd-polished *{transition:none!important;animation:none!important}}
+
+/* Keep the three recovery choices compact on supported desktop window sizes. */
+@media(min-width:850px) and (max-width:1120px){.fd-polished .desktop-modes{grid-template-columns:repeat(3,minmax(0,1fr))}.fd-polished .desktop-modes label{padding:9px 8px;gap:4px;min-height:70px}.fd-polished .desktop-modes small{font-size:11px}}
+
+/* R6: creation workspace, presentation only; existing callbacks remain untouched. */
+.fd-polished #fd-creation{max-width:1320px;gap:16px;color-scheme:dark}
+.fd-polished .fd-create-head{padding-bottom:14px;border-bottom:1px solid var(--line);align-items:center}
+.fd-polished .fd-create-head h1{font-size:24px;font-weight:650;letter-spacing:-.035em}
+.fd-polished .fd-create-head p{margin:5px 0 0}
+.fd-polished .fd-create-grid{grid-template-columns:minmax(300px, .92fr) minmax(0,1.13fr);gap:16px;align-items:start}
+.fd-create-column{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fd-polished .fd-create-card{padding:16px 18px;background:#131920;border:1px solid #2b3642;min-width:0}
+.fd-polished .fd-create-card h3{font-weight:650;font-size:14px;letter-spacing:.005em;margin:0 0 13px;padding-bottom:11px;border-bottom:1px solid #29313c;color:#eaf2f8}
+.fd-polished .fd-create-card label{font-size:12px;line-height:1.4;gap:6px;margin:9px 0;color:#c4ced9}
+.fd-polished .fd-create-card input:not([type=checkbox]),.fd-polished .fd-create-card textarea,.fd-polished .fd-create-card select{background:#0d131a;color:#e8eff5;border:1px solid #344252;border-radius:6px;padding:9px 11px;font:inherit;min-height:37px;max-width:100%;color-scheme:dark}
+.fd-polished .fd-create-card input::placeholder,.fd-polished .fd-create-card textarea::placeholder{color:#78889a}
+.fd-polished .fd-create-card textarea{min-height:112px;font:12px/1.55 var(--sans)}
+.fd-polished .fd-create-card select{padding-right:22px}
+.fd-polished .fd-create-card label:has(input[type=checkbox]){display:flex!important;align-items:flex-start!important;gap:9px;padding:9px 10px;background:#0e151d;border:1px solid #283442;border-radius:7px;margin:8px 0;line-height:1.45}
+.fd-polished .fd-create-card input[type=checkbox]{width:15px!important;height:15px;flex:0 0 15px;order:-1;accent-color:#66ddef;margin:1px 0 0}
+.fd-polished .fd-create-actions{gap:8px;align-items:center;margin:12px 0}
+.fd-polished .fd-create-actions .btn{min-height:36px}
+.fd-polished .fd-create-actions .primary{flex:1;white-space:normal}
+.fd-polished .fd-create-status{border:1px solid #324657;background:#17242e;border-radius:6px;padding:9px 11px;margin:10px 0 0;color:#c0e7f0}
+.fd-polished .fd-create-card .fd-create-note{font-size:11.5px;line-height:1.5;overflow-wrap:anywhere}
+.fd-polished .fd-create-code{min-height:182px;max-height:360px;padding:14px;margin:11px 0;overflow:auto;font:12px/1.55 var(--mono)}
+.fd-polished .fd-create-summary{color:#b9c9d6}
+.fd-polished .fd-create-stages:empty,.fd-polished .fd-create-history:empty{display:none}
+.fd-polished .fd-create-bench{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fd-polished .fd-create-bench-row{padding:10px 11px;background:#0f161e;border:1px solid #293847;border-radius:7px;line-height:1.55;overflow-wrap:anywhere}
+.fd-polished .fd-create-bench-row strong{display:block;font-size:12px;font-weight:650;color:#91deec;margin-bottom:5px}
+.fd-polished .fd-create-bench-row:has(p){grid-column:1/-1}
+.fd-polished .fd-create-history button{padding:9px 11px;font-size:12px}
+@media(max-width:1120px){.fd-polished .fd-create-grid{grid-template-columns:minmax(0,1fr)}.fd-polished .fd-create-column{gap:12px}}
+@media(max-width:620px){.fd-polished .fd-create-bench,.fd-polished .fd-create-fieldrow{grid-template-columns:1fr}.fd-polished .fd-create-actions .btn{flex:1 1 100%}}
+
+/* FiveDays R9 Hydra background visual preview - reversible, no layout or engine changes. */
+body.fd-polished .main {
+  background-color: #0a0c10;
+  background-image: linear-gradient(90deg, rgba(9,13,19,.48), rgba(9,13,19,.20)), url('/static/hydra-background-motion.svg');
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
+  background-attachment: local;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.fd-polished .main {
+    background-image: linear-gradient(90deg, rgba(9,13,19,.48), rgba(9,13,19,.20)), url('/static/hydra-background-still.svg');
+  }
+}
