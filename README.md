@@ -1,6 +1,10 @@
-# FiveDays REA ? Community Preview 0.2.6 (R39 P0Day)
+# FiveDays REA ? Community Preview 0.2.7 (R39 P0Day)
 
 Pr?via Community atualizada com a base R39 P0Day. **N?o ? a edi??o privada completa**. N?o inclui pesos treinados privados, dados, credenciais, hist?rico privado, modelos ou runtime do computador do mantenedor.
+
+## Atualizacao 0.2.7
+- Corrigido: botoes minimizar / maximizar-restaurar / fechar da janela (bridge `window_control` no `brand_runner.py`).
+- Mantem: Agentes OpenCode (texto), Engine Talking, Pentest Autonomo, catalogo/RAM.
 
 ## Baixar
 
@@ -11,7 +15,7 @@ Pr?via Community atualizada com a base R39 P0Day. **N?o ? a edi??o privada compl
 
 1. Abra o FiveDays.
 2. Na Home, clique **Verificar**.
-3. Se aparecer atualiza??o para 0.2.6, clique **Atualizar agora**.
+3. Se aparecer atualiza??o para 0.2.7, clique **Atualizar agora**.
 4. O app baixa o EXE oficial da tag, valida SHA-256 e aplica a atualiza??o.
 
 Manifesto de atualiza??o: `update-manifest.json` (main).

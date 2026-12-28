@@ -21,3 +21,6 @@ data/
 local-models/
 tools-runtime/
 vendor-python/
+
+# vendor binaries
+vendor-flaui/*.nupkg

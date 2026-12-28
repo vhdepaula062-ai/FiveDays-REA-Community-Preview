@@ -26,7 +26,7 @@ from starlette.staticfiles import StaticFiles
 
 from recovery_lib import Log as ArsenalLog
 from recovery_lib import VERSION as ARSENAL_VERSION
-R39_VERSION = "0.2.6-r39-p0day"
+R39_VERSION = "0.2.7-r39-p0day"
 R39_NOTES = "R39: Agentes (OpenCode Infinite, texto) + motor Pentest Autônomo (R37) integrado."
 from recovery_lib import resolve_target_kind, run_action, tool_inventory
 

@@ -33,7 +33,15 @@ def bind_window(window):
     def window_close():
         window.destroy()
         return True
-    window.expose(window_state,window_minimize,window_toggle_maximize,window_close)
+    def window_control(action):
+        if action == 'minimize':
+            return window_minimize()
+        if action == 'maximize':
+            return window_toggle_maximize()
+        if action == 'close':
+            return window_close()
+        return False
+    window.expose(window_state,window_minimize,window_toggle_maximize,window_close,window_control)
     return state
 
 def install(module=webview):

@@ -1,6 +1,6 @@
 {
-  "version": "0.2.6",
+  "version": "0.2.7",
   "setup_sha256": "d2df5215d6b26147b2969459fd051455115d233df299f6f1f5bbf2884ccc0504",
-  "app_sha256": "f17fe9d79f0acbe3ae748934c66e10f1c14613fbc358680d0444e04240e1f4a4",
-  "notes": "R39 P0Day: pentest autom?tico com modelo de IA de apoio auto-selecionado (pode trocar), consentimento pr?-marcado para alvos autorizados, Engine Talking local real, agentes OpenCode CLI, cat?logo/RAM corrigidos."
+  "app_sha256": "b40f2c85ecdf9cc6ffe3f0d5340c187ee6a7fec9e659847d4fd46d97d89a2d83",
+  "notes": "R39 P0Day completo: controles da janela (minimizar/maximizar/fechar) corrigidos, Agentes OpenCode (texto), motor Pentest Autonomo, Engine Talking, catalogo e RAM."
 }
